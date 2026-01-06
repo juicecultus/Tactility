@@ -2,6 +2,8 @@
 
 #include <Tactility/LogEsp.h>
 
+#include <cstring>
+
 #ifdef ESP_PLATFORM
 #include <esp_heap_caps.h>
 #endif
@@ -80,8 +82,23 @@ bool FastEpdDisplay::start() {
     // Keep FastEPD at rotation 0. LVGL-to-native mapping is handled in flush_cb.
 
     // Ensure previous/current buffers are in sync and the panel starts from a known state.
-    if (epd.clearWhite(false) != BBEP_SUCCESS) {
-        TT_LOG_W(TAG, "FastEPD clearWhite failed");
+    if (epd.einkPower(1) != BBEP_SUCCESS) {
+        TT_LOG_W(TAG, "FastEPD einkPower(1) failed");
+    } else {
+        epd.fillScreen(BBEP_WHITE);
+
+        const int native_width = epd.width();
+        const int native_height = epd.height();
+        const size_t bytes_per_row = (size_t)(native_width + 7) / 8;
+        const size_t plane_size = bytes_per_row * (size_t)native_height;
+
+        if (epd.currentBuffer() && epd.previousBuffer()) {
+            memcpy(epd.previousBuffer(), epd.currentBuffer(), plane_size);
+        }
+
+        if (epd.fullUpdate(CLEAR_FAST, false, nullptr) != BBEP_SUCCESS) {
+            TT_LOG_W(TAG, "FastEPD fullUpdate failed");
+        }
     }
 
     initialized = true;
