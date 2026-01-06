@@ -1,11 +1,7 @@
 #include "Display.h"
 #include <Gt911Touch.h>
-#include <EpdiyDisplay.h>
+#include <FastEpdDisplay.h>
 #include <Tactility/lvgl/LvglSync.h>
-
-extern "C" {
-    extern const EpdBoardDefinition paper_s3_board;
-}
 
 std::shared_ptr<tt::hal::touch::TouchDevice> createTouch() {
     auto configuration = std::make_unique<Gt911Touch::Configuration>(
@@ -24,13 +20,13 @@ std::shared_ptr<tt::hal::touch::TouchDevice> createTouch() {
 }
 
 std::shared_ptr<tt::hal::display::DisplayDevice> createDisplay() {
-    EpdiyDisplay::Configuration configuration = {
-        .board = &paper_s3_board,
-        .displayType = &ED047TC2,
+    FastEpdDisplay::Configuration configuration = {
         .horizontalResolution = 540,
         .verticalResolution = 960,
-        .touch = createTouch()
+        .touch = createTouch(),
+        .busSpeedHz = 20000000,
+        .rotationDegrees = 90,
     };
 
-    return std::make_shared<EpdiyDisplay>(configuration, tt::lvgl::getSyncLock());
+    return std::make_shared<FastEpdDisplay>(configuration, tt::lvgl::getSyncLock());
 }

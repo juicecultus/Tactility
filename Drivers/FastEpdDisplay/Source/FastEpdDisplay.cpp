@@ -1,0 +1,148 @@
+#include "FastEpdDisplay.h"
+
+#include <Tactility/LogEsp.h>
+
+#ifdef ESP_PLATFORM
+#include <esp_heap_caps.h>
+#endif
+
+#define TAG "FastEpdDisplay"
+
+FastEpdDisplay::~FastEpdDisplay() {
+    stop();
+}
+
+void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t* px_map) {
+    auto* self = static_cast<FastEpdDisplay*>(lv_display_get_user_data(disp));
+
+    const int32_t width = area->x2 - area->x1 + 1;
+
+    // LVGL logical resolution is portrait (540x960). FastEPD PaperS3 native is landscape (960x540).
+    // Keep FastEPD at rotation 0 and do the coordinate transform ourselves.
+    // For a 90° clockwise transform:
+    //  x_native = y
+    //  y_native = (native_height - 1) - x
+    const int native_height = 540;
+
+    for (int32_t y = area->y1; y <= area->y2; y++) {
+        for (int32_t x = area->x1; x <= area->x2; x++) {
+            const uint8_t gray8 = px_map[(y - area->y1) * width + (x - area->x1)];
+            const uint8_t color = (gray8 > 127) ? BBEP_WHITE : BBEP_BLACK;
+
+            const int x_native = y;
+            const int y_native = (native_height - 1) - x;
+            self->epd.drawPixelFast(x_native, y_native, color);
+        }
+    }
+
+    // First pass: brute-force update. Once stable, we can compute native line bounds.
+    self->epd.partialUpdate(false, 0, 4095);
+
+    lv_display_flush_ready(disp);
+}
+
+bool FastEpdDisplay::start() {
+    if (initialized) {
+        return true;
+    }
+
+    const int rc = epd.initPanel(BB_PANEL_M5PAPERS3, configuration.busSpeedHz);
+    if (rc != BBEP_SUCCESS) {
+        TT_LOG_E(TAG, "FastEPD initPanel failed rc=%d", rc);
+        return false;
+    }
+
+    if (epd.setMode(BB_MODE_1BPP) != BBEP_SUCCESS) {
+        TT_LOG_E(TAG, "FastEPD setMode(BB_MODE_1BPP) failed");
+        return false;
+    }
+
+    // Keep FastEPD at rotation 0. LVGL-to-native mapping is handled in flush_cb.
+
+    // Ensure previous/current buffers are in sync and the panel starts from a known state.
+    if (epd.clearWhite(false) != BBEP_SUCCESS) {
+        TT_LOG_W(TAG, "FastEPD clearWhite failed");
+    }
+
+    initialized = true;
+    return true;
+}
+
+bool FastEpdDisplay::stop() {
+    if (lvglDisplay) {
+        stopLvgl();
+    }
+
+    if (initialized) {
+        epd.deInit();
+        initialized = false;
+    }
+
+    return true;
+}
+
+bool FastEpdDisplay::startLvgl() {
+    if (lvglDisplay != nullptr) {
+        return true;
+    }
+
+    lvglDisplay = lv_display_create(configuration.horizontalResolution, configuration.verticalResolution);
+    if (lvglDisplay == nullptr) {
+        return false;
+    }
+
+    lv_display_set_color_format(lvglDisplay, LV_COLOR_FORMAT_L8);
+
+    const uint32_t pixel_count = (uint32_t)(configuration.horizontalResolution * configuration.verticalResolution / 10);
+    const uint32_t buf_size = pixel_count * (uint32_t)lv_color_format_get_size(LV_COLOR_FORMAT_L8);
+    lvglBufSize = buf_size;
+
+#ifdef ESP_PLATFORM
+    lvglBuf1 = heap_caps_malloc(buf_size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+#else
+    lvglBuf1 = malloc(buf_size);
+#endif
+
+    if (lvglBuf1 == nullptr) {
+        lv_display_delete(lvglDisplay);
+        lvglDisplay = nullptr;
+        return false;
+    }
+
+    lvglBuf2 = nullptr;
+    lv_display_set_buffers(lvglDisplay, lvglBuf1, lvglBuf2, buf_size, LV_DISPLAY_RENDER_MODE_PARTIAL);
+
+    lv_display_set_user_data(lvglDisplay, this);
+    lv_display_set_flush_cb(lvglDisplay, FastEpdDisplay::flush_cb);
+
+    if (configuration.touch && configuration.touch->supportsLvgl()) {
+        configuration.touch->startLvgl(lvglDisplay);
+    }
+
+    return true;
+}
+
+bool FastEpdDisplay::stopLvgl() {
+    if (lvglDisplay) {
+        if (configuration.touch) {
+            configuration.touch->stopLvgl();
+        }
+
+        lv_display_delete(lvglDisplay);
+        lvglDisplay = nullptr;
+    }
+
+    if (lvglBuf1 != nullptr) {
+        free(lvglBuf1);
+        lvglBuf1 = nullptr;
+    }
+
+    if (lvglBuf2 != nullptr) {
+        free(lvglBuf2);
+        lvglBuf2 = nullptr;
+    }
+
+    lvglBufSize = 0;
+
+    return true;
+}
