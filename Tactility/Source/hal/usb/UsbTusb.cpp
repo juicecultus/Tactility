@@ -17,8 +17,10 @@
 #define TUSB_DESC_TOTAL_LEN (TUD_CONFIG_DESC_LEN + TUD_MSC_DESC_LEN)
 #define SECTOR_SIZE 512
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::hal::usb {
-    extern sdmmc_card_t* _Nullable getCard();
+    extern sdmmc_card_t* TT_NULLABLE getCard();
 }
 
 enum {

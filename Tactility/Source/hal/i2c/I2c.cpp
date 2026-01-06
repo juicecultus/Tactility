@@ -4,6 +4,9 @@
 #include <Tactility/Mutex.h>
 #include <Tactility/Check.h>
 
+#include <climits>
+#include <cstdint>
+
 namespace tt::hal::i2c {
 
 constexpr auto TAG = "i2c";
@@ -13,10 +16,72 @@ struct Data {
     bool isConfigured = false;
     bool isStarted = false;
     Configuration configuration;
+#ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+    i2c_master_bus_handle_t masterBusHandle = nullptr;
+    i2c_master_dev_handle_t cachedDevHandles[128] = {nullptr};
+#endif
+#endif
 };
 
+#ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(6, 0, 0)
 static const uint8_t ACK_CHECK_EN = 1;
+#endif
+#endif
 static Data dataArray[I2C_NUM_MAX];
+
+#ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+static int to_timeout_ms(TickType_t timeout) {
+    if (timeout == portMAX_DELAY) {
+        return -1;
+    }
+    int64_t ms = (int64_t)timeout * portTICK_PERIOD_MS;
+    if (ms > INT32_MAX) {
+        return INT32_MAX;
+    }
+    return (int)ms;
+}
+
+static bool get_or_create_dev_handle(i2c_port_t port, uint8_t address, i2c_master_dev_handle_t* out_dev) {
+    Data& data = dataArray[port];
+    if (!data.isStarted || data.masterBusHandle == nullptr) {
+        TT_LOG_E(TAG, "(%d) Not started", port);
+        return false;
+    }
+
+    if (address >= 0x80) {
+        TT_LOG_E(TAG, "(%d) Invalid 7-bit I2C address: 0x%02X", port, address);
+        return false;
+    }
+
+    i2c_master_dev_handle_t& cached = data.cachedDevHandles[address];
+    if (cached != nullptr) {
+        *out_dev = cached;
+        return true;
+    }
+
+    const auto& config = data.configuration.config;
+    i2c_device_config_t dev_cfg = {};
+    dev_cfg.dev_addr_length = I2C_ADDR_BIT_LEN_7;
+    dev_cfg.device_address = address;
+    dev_cfg.scl_speed_hz = config.master.clk_speed;
+    dev_cfg.scl_wait_us = 0;
+    dev_cfg.flags.disable_ack_check = 0;
+
+    esp_err_t err = i2c_master_bus_add_device(data.masterBusHandle, &dev_cfg, &cached);
+    if (err != ESP_OK) {
+        TT_LOG_E(TAG, "(%d) Failed to add I2C device 0x%02X: %s", port, address, esp_err_to_name(err));
+        cached = nullptr;
+        return false;
+    }
+
+    *out_dev = cached;
+    return true;
+}
+#endif
+#endif
 
 bool init(const std::vector<i2c::Configuration>& configurations) {
    TT_LOG_I(TAG, "Init");
@@ -80,6 +145,25 @@ bool start(i2c_port_t port) {
     }
 
 #ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+    i2c_master_bus_config_t bus_config = {};
+    bus_config.i2c_port = port;
+    bus_config.sda_io_num = (gpio_num_t)config.config.sda_io_num;
+    bus_config.scl_io_num = (gpio_num_t)config.config.scl_io_num;
+    bus_config.clk_source = I2C_CLK_SRC_DEFAULT;
+    bus_config.glitch_ignore_cnt = 7;
+    bus_config.flags.enable_internal_pullup = config.config.sda_pullup_en;
+
+    esp_err_t result = i2c_new_master_bus(&bus_config, &data.masterBusHandle);
+    if (result != ESP_OK) {
+        TT_LOG_E(TAG, "(%d) Starting: Failed to create master bus: %s", port, esp_err_to_name(result));
+        return false;
+    }
+
+    for (auto &handle : data.cachedDevHandles) {
+        handle = nullptr;
+    }
+#else
     esp_err_t result = i2c_param_config(port, &config.config);
     if (result != ESP_OK) {
         TT_LOG_E(TAG, "(%d) Starting: Failed to configure: %s", port, esp_err_to_name(result));
@@ -91,6 +175,7 @@ bool start(i2c_port_t port) {
         TT_LOG_E(TAG, "(%d) Starting: Failed to install driver: %s", port, esp_err_to_name(result));
         return false;
     }
+#endif
 #endif // ESP_PLATFORM
 
     data.isStarted = true;
@@ -117,7 +202,18 @@ bool stop(i2c_port_t port) {
     }
 
 #ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+    for (auto &handle : data.cachedDevHandles) {
+        if (handle != nullptr) {
+            i2c_master_bus_rm_device(handle);
+            handle = nullptr;
+        }
+    }
+    esp_err_t result = i2c_del_master_bus(data.masterBusHandle);
+    data.masterBusHandle = nullptr;
+#else
     esp_err_t result = i2c_driver_delete(port);
+#endif
     if (result != ESP_OK) {
         TT_LOG_E(TAG, "(%d) Stopping: Failed to delete driver: %s", port, esp_err_to_name(result));
         return false;
@@ -136,6 +232,18 @@ bool isStarted(i2c_port_t port) {
     return dataArray[port].isStarted;
 }
 
+bus_handle_t getHandle(i2c_port_t port) {
+#ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+    return dataArray[port].masterBusHandle;
+#else
+    return port;
+#endif
+#else
+    return port;
+#endif
+}
+
 bool masterRead(i2c_port_t port, uint8_t address, uint8_t* data, size_t dataSize, TickType_t timeout) {
     auto lock = getLock(port).asScopedLock();
     if (!lock.lock(timeout)) {
@@ -144,9 +252,19 @@ bool masterRead(i2c_port_t port, uint8_t address, uint8_t* data, size_t dataSize
     }
 
 #ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+    i2c_master_dev_handle_t dev = nullptr;
+    if (!get_or_create_dev_handle(port, address, &dev)) {
+        return false;
+    }
+    esp_err_t result = i2c_master_receive(dev, data, dataSize, to_timeout_ms(timeout));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(result);
+    return result == ESP_OK;
+#else
     auto result = i2c_master_read_from_device(port, address, data, dataSize, timeout);
     ESP_ERROR_CHECK_WITHOUT_ABORT(result);
     return result == ESP_OK;
+#endif
 #else
     return false;
 #endif // ESP_PLATFORM
@@ -160,6 +278,15 @@ bool masterReadRegister(i2c_port_t port, uint8_t address, uint8_t reg, uint8_t* 
     }
 
 #ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+    i2c_master_dev_handle_t dev = nullptr;
+    if (!get_or_create_dev_handle(port, address, &dev)) {
+        return false;
+    }
+    esp_err_t result = i2c_master_transmit_receive(dev, &reg, 1, data, dataSize, to_timeout_ms(timeout));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(result);
+    return result == ESP_OK;
+#else
     i2c_cmd_handle_t cmd = i2c_cmd_link_create();
     // Set address pointer
     i2c_master_start(cmd);
@@ -180,6 +307,7 @@ bool masterReadRegister(i2c_port_t port, uint8_t address, uint8_t reg, uint8_t* 
     ESP_ERROR_CHECK_WITHOUT_ABORT(result);
 
     return result == ESP_OK;
+#endif
 #else
     return false;
 #endif // ESP_PLATFORM
@@ -193,9 +321,19 @@ bool masterWrite(i2c_port_t port, uint8_t address, const uint8_t* data, uint16_t
     }
 
 #ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+    i2c_master_dev_handle_t dev = nullptr;
+    if (!get_or_create_dev_handle(port, address, &dev)) {
+        return false;
+    }
+    esp_err_t result = i2c_master_transmit(dev, data, dataSize, to_timeout_ms(timeout));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(result);
+    return result == ESP_OK;
+#else
     auto result = i2c_master_write_to_device(port, address, data, dataSize, timeout);
     ESP_ERROR_CHECK_WITHOUT_ABORT(result);
     return result == ESP_OK;
+#endif
 #else
     return false;
 #endif // ESP_PLATFORM
@@ -211,6 +349,21 @@ bool masterWriteRegister(i2c_port_t port, uint8_t address, uint8_t reg, const ui
     }
 
 #ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+    i2c_master_dev_handle_t dev = nullptr;
+    if (!get_or_create_dev_handle(port, address, &dev)) {
+        return false;
+    }
+
+    uint8_t header[1] = { reg };
+    i2c_master_transmit_multi_buffer_info_t buffers[2] = {
+        { .write_buffer = header, .buffer_size = sizeof(header) },
+        { .write_buffer = data, .buffer_size = dataSize },
+    };
+    esp_err_t result = i2c_master_multi_buffer_transmit(dev, buffers, 2, to_timeout_ms(timeout));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(result);
+    return result == ESP_OK;
+#else
 
     i2c_cmd_handle_t cmd = i2c_cmd_link_create();
     i2c_master_start(cmd);
@@ -224,6 +377,7 @@ bool masterWriteRegister(i2c_port_t port, uint8_t address, uint8_t reg, const ui
 
     ESP_ERROR_CHECK_WITHOUT_ABORT(result);
     return result == ESP_OK;
+#endif
 #else
     return false;
 #endif // ESP_PLATFORM
@@ -253,9 +407,19 @@ bool masterWriteRead(i2c_port_t port, uint8_t address, const uint8_t* writeData,
     }
 
 #ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+    i2c_master_dev_handle_t dev = nullptr;
+    if (!get_or_create_dev_handle(port, address, &dev)) {
+        return false;
+    }
+    esp_err_t result = i2c_master_transmit_receive(dev, writeData, writeDataSize, readData, readDataSize, to_timeout_ms(timeout));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(result);
+    return result == ESP_OK;
+#else
     esp_err_t result = i2c_master_write_read_device(port, address, writeData, writeDataSize, readData, readDataSize, timeout);
     ESP_ERROR_CHECK_WITHOUT_ABORT(result);
     return result == ESP_OK;
+#endif
 #else
     return false;
 #endif // ESP_PLATFORM
@@ -269,9 +433,22 @@ bool masterHasDeviceAtAddress(i2c_port_t port, uint8_t address, TickType_t timeo
     }
 
 #ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+    Data& data = dataArray[port];
+    esp_err_t result = i2c_master_probe(data.masterBusHandle, address, to_timeout_ms(timeout));
+    if (result == ESP_OK) {
+        return true;
+    }
+    if (result == ESP_ERR_NOT_FOUND) {
+        return false;
+    }
+    ESP_ERROR_CHECK_WITHOUT_ABORT(result);
+    return false;
+#else
     uint8_t message[2] = { 0, 0 };
     // TODO: We're passing an inaccurate timeout value as we already lost time with locking
     return i2c_master_write_to_device(port, address, message, 2, timeout) == ESP_OK;
+#endif
 #else
     return false;
 #endif // ESP_PLATFORM

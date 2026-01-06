@@ -19,7 +19,11 @@ if (DEFINED ENV{ESP_IDF_VERSION})
         esp-tls
         esp_lvgl_port
         esp_wifi
-        json
+        esp_driver_uart
+        esp_driver_gpio
+        esp_driver_spi
+        esp_driver_i2c
+        cJSON
         minitar
         minmea
         nvs_flash

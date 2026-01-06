@@ -5,6 +5,8 @@
 #include <Tactility/hal/uart/Uart.h>
 #include "i2c/I2c.h"
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::hal {
 
 typedef bool (*InitBoot)();
@@ -31,7 +33,7 @@ struct Configuration {
      * Called before I2C/SPI/etc is initialized.
      * Used for powering on the peripherals manually.
      */
-    const InitBoot _Nullable initBoot = nullptr;
+    const InitBoot TT_NULLABLE initBoot = nullptr;
 
     /** Init behaviour: default (esp_lvgl_port for ESP32, nothing for PC) or None (nothing on any platform). Only used in Tactility, not in TactilityHeadless. */
     const LvglInit lvglInit = LvglInit::Default;

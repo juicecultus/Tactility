@@ -59,9 +59,8 @@ public:
             return false;
         }
 
-        auto service = findServiceById<SdCardService>(manifest.id);
-        updateTimer = std::make_unique<Timer>(Timer::Type::Periodic, 1000, [service] {
-            service->update();
+        updateTimer = std::make_unique<Timer>(Timer::Type::Periodic, 1000, [this] {
+            update();
         });
 
         // We want to try and scan more often in case of startup or scan lock failure

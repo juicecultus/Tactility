@@ -22,11 +22,11 @@ public:
     virtual bool startLvgl(lv_display_t* display) = 0;
     virtual bool stopLvgl() = 0;
 
-    virtual lv_indev_t* _Nullable getLvglIndev() = 0;
+    virtual lv_indev_t* TT_NULLABLE getLvglIndev() = 0;
 
     virtual bool supportsTouchDriver() = 0;
 
-    virtual std::shared_ptr<TouchDriver> _Nullable getTouchDriver() = 0;
+    virtual std::shared_ptr<TouchDriver> TT_NULLABLE getTouchDriver() = 0;
 };
 
 }

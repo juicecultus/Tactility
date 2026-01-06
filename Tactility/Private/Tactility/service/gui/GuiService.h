@@ -10,6 +10,8 @@
 #include <cstdio>
 #include <lvgl.h>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::service::gui {
 
 constexpr auto GUI_THREAD_FLAG_DRAW = (1 << 0);
@@ -32,7 +34,7 @@ class GuiService final : public Service {
     // App-specific
     std::shared_ptr<app::AppInstance> appToRender = nullptr;
 
-    lv_obj_t* _Nullable keyboard = nullptr;
+    lv_obj_t* TT_NULLABLE keyboard = nullptr;
     lv_group_t* keyboardGroup = nullptr;
 
     bool isStarted = false;

@@ -5,10 +5,12 @@
 
 #include "keyboard/keyboard.h"
 
+#include <Tactility/CoreDefines.h>
+
 class CardputerKeyboard : public tt::hal::keyboard::KeyboardDevice {
     KEYBOARD::Keyboard keyboard;
     int lastKeyNum = 0;
-    lv_indev_t* _Nullable lvglDevice = nullptr;
+    lv_indev_t* TT_NULLABLE lvglDevice = nullptr;
 
     static void readCallback(lv_indev_t* indev, lv_indev_data_t* data);
 
@@ -22,5 +24,5 @@ public:
 
     bool isAttached() const override { return true; }
 
-    lv_indev_t* _Nullable getLvglIndev() override { return lvglDevice; }
+    lv_indev_t* TT_NULLABLE getLvglIndev() override { return lvglDevice; }
 };

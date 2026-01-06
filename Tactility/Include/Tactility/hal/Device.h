@@ -7,6 +7,8 @@
 #include <vector>
 #include <cassert>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::hal {
 /** Base class for HAL-related devices. */
 class Device {
@@ -61,16 +63,16 @@ void registerDevice(const std::shared_ptr<Device>& device);
 void deregisterDevice(const std::shared_ptr<Device>& device);
 
 /** Find a single device with a custom filter */
-std::shared_ptr<Device> _Nullable findDevice(const std::function<bool(const std::shared_ptr<Device>&)>& filterFunction);
+std::shared_ptr<Device> TT_NULLABLE findDevice(const std::function<bool(const std::shared_ptr<Device>&)>& filterFunction);
 
 /** Find devices with a custom filter */
 std::vector<std::shared_ptr<Device>> findDevices(const std::function<bool(const std::shared_ptr<Device>&)>& filterFunction);
 
 /** Find a device in the registry by its name. */
-std::shared_ptr<Device> _Nullable findDevice(std::string name);
+std::shared_ptr<Device> TT_NULLABLE findDevice(std::string name);
 
 /** Find a device in the registry by its identifier. */
-std::shared_ptr<Device> _Nullable findDevice(Device::Id id);
+std::shared_ptr<Device> TT_NULLABLE findDevice(Device::Id id);
 
 /** Find 0, 1 or more devices in the registry by type. */
 std::vector<std::shared_ptr<Device>> findDevices(Device::Type type);

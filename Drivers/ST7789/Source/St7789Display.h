@@ -24,7 +24,7 @@ public:
         bool invertColor;
         uint32_t bufferSize; // Pixel count, not byte count. Set to 0 for default (1/10th of display size)
         std::shared_ptr<tt::hal::touch::TouchDevice> touch;
-        std::function<void(uint8_t)> _Nullable backlightDutyFunction;
+        std::function<void(uint8_t)> TT_NULLABLE backlightDutyFunction;
         gpio_num_t resetPin;
         bool lvglSwapBytes;
         lcd_rgb_element_order_t rgbElementOrder = LCD_RGB_ELEMENT_ORDER_RGB;
@@ -54,4 +54,6 @@ public:
     std::string getDescription() const override { return "ST7789 display"; }
 };
 
+namespace tt::hal::display {
 std::shared_ptr<tt::hal::display::DisplayDevice> createDisplay();
+}

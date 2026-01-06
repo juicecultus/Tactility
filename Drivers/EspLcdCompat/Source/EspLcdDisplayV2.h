@@ -22,7 +22,7 @@ struct EspLcdConfiguration {
     bool invertColor;
     uint32_t bufferSize; // Size in pixel count. 0 means default, which is 1/10 of the screen size
     std::shared_ptr<tt::hal::touch::TouchDevice> touch;
-    std::function<void(uint8_t)> _Nullable backlightDutyFunction;
+    std::function<void(uint8_t)> TT_NULLABLE backlightDutyFunction;
     gpio_num_t resetPin;
     lv_color_format_t lvglColorFormat;
     bool lvglSwapBytes;
@@ -31,10 +31,10 @@ struct EspLcdConfiguration {
 };
 
 class EspLcdDisplayV2 : public tt::hal::display::DisplayDevice {
-    esp_lcd_panel_io_handle_t _Nullable ioHandle = nullptr;
-    esp_lcd_panel_handle_t _Nullable panelHandle = nullptr;
-    lv_display_t* _Nullable lvglDisplay = nullptr;
-    std::shared_ptr<tt::hal::display::DisplayDriver> _Nullable displayDriver;
+    esp_lcd_panel_io_handle_t TT_NULLABLE ioHandle = nullptr;
+    esp_lcd_panel_handle_t TT_NULLABLE panelHandle = nullptr;
+    lv_display_t* TT_NULLABLE lvglDisplay = nullptr;
+    std::shared_ptr<tt::hal::display::DisplayDriver> TT_NULLABLE displayDriver;
     std::shared_ptr<tt::Lock> lock;
     std::shared_ptr<EspLcdConfiguration> configuration;
 
@@ -84,11 +84,11 @@ public:
 
     bool stopLvgl() final;
 
-    lv_display_t* _Nullable getLvglDisplay() const final { return lvglDisplay; }
+    lv_display_t* TT_NULLABLE getLvglDisplay() const final { return lvglDisplay; }
 
     // endregion
 
-    std::shared_ptr<tt::hal::touch::TouchDevice> _Nullable getTouchDevice() override { return configuration->touch; }
+    std::shared_ptr<tt::hal::touch::TouchDevice> TT_NULLABLE getTouchDevice() override { return configuration->touch; }
 
     // region Backlight
 
@@ -107,7 +107,7 @@ public:
     bool supportsDisplayDriver() const override { return true; }
 
     /** @return a NativeDisplay instance if this device supports it */
-    std::shared_ptr<tt::hal::display::DisplayDriver> _Nullable getDisplayDriver() final;
+    std::shared_ptr<tt::hal::display::DisplayDriver> TT_NULLABLE getDisplayDriver() final;
 
     // endregion
 };

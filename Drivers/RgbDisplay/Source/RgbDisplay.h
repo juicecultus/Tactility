@@ -31,7 +31,7 @@ public:
         bool mirrorX;
         bool mirrorY;
         bool invertColor;
-        std::function<void(uint8_t)> _Nullable backlightDutyFunction;
+        std::function<void(uint8_t)> TT_NULLABLE backlightDutyFunction;
 
         Configuration(
             esp_lcd_rgb_panel_config_t panelConfig,
@@ -42,7 +42,7 @@ public:
             bool mirrorX = false,
             bool mirrorY = false,
             bool invertColor = false,
-            std::function<void(uint8_t)> _Nullable backlightDutyFunction = nullptr
+            std::function<void(uint8_t)> TT_NULLABLE backlightDutyFunction = nullptr
         ) : panelConfig(panelConfig),
             bufferConfiguration(bufferConfiguration),
             touch(std::move(touch)),
@@ -62,10 +62,10 @@ public:
 
 private:
 
-    std::unique_ptr<Configuration> _Nullable configuration = nullptr;
-    esp_lcd_panel_handle_t _Nullable panelHandle = nullptr;
-    lv_display_t* _Nullable lvglDisplay = nullptr;
-    std::shared_ptr<tt::hal::display::DisplayDriver> _Nullable displayDriver;
+    std::unique_ptr<Configuration> TT_NULLABLE configuration = nullptr;
+    esp_lcd_panel_handle_t TT_NULLABLE panelHandle = nullptr;
+    lv_display_t* TT_NULLABLE lvglDisplay = nullptr;
+    std::shared_ptr<tt::hal::display::DisplayDriver> TT_NULLABLE displayDriver;
 
     lvgl_port_display_cfg_t getLvglPortDisplayConfig() const;
 
@@ -90,7 +90,7 @@ public:
 
     bool stopLvgl() override;
 
-    std::shared_ptr<tt::hal::touch::TouchDevice> _Nullable getTouchDevice() override { return configuration->touch; }
+    std::shared_ptr<tt::hal::touch::TouchDevice> TT_NULLABLE getTouchDevice() override { return configuration->touch; }
 
     void setBacklightDuty(uint8_t backlightDuty) override {
         if (configuration->backlightDutyFunction != nullptr) {
@@ -100,12 +100,12 @@ public:
 
     bool supportsBacklightDuty() const override { return configuration->backlightDutyFunction != nullptr; }
 
-    lv_display_t* _Nullable getLvglDisplay() const override { return lvglDisplay; }
+    lv_display_t* TT_NULLABLE getLvglDisplay() const override { return lvglDisplay; }
 
     // TODO: Fix driver and re-enable
     bool supportsDisplayDriver() const override { return false; }
 
-    std::shared_ptr<tt::hal::display::DisplayDriver> _Nullable getDisplayDriver() override {
+    std::shared_ptr<tt::hal::display::DisplayDriver> TT_NULLABLE getDisplayDriver() override {
         if (displayDriver == nullptr) {
             auto config = getLvglPortDisplayConfig();
             displayDriver = std::make_shared<EspLcdDisplayDriver>(panelHandle, lock, config.hres, config.vres, tt::hal::display::ColorFormat::RGB888);

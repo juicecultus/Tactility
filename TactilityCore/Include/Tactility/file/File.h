@@ -155,11 +155,11 @@ bool listDirectory(
  * @param[in] sort an optional sorting function
  * @return the amount of items that were stored in "output" or -1 when an error occurred
  */
-int scandir(
+int scanDirectory(
     const std::string& path,
     std::vector<dirent>& outList,
-    ScandirFilter _Nullable filter = nullptr,
-    ScandirSort _Nullable sort = nullptr
+    ScandirFilter TT_NULLABLE filter = nullptr,
+    ScandirSort TT_NULLABLE sort = nullptr
 );
 
 bool readLines(const std::string& filePath, bool stripNewLine, std::function<void(const char* line)> callback);

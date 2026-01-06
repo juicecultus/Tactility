@@ -7,9 +7,11 @@
 #include <Tactility/Timer.h>
 #include <freertos/queue.h>
 
+#include <Tactility/CoreDefines.h>
+
 class CardputerKeyboard final : public tt::hal::keyboard::KeyboardDevice {
 
-    lv_indev_t* _Nullable kbHandle = nullptr;
+    lv_indev_t* TT_NULLABLE kbHandle = nullptr;
     QueueHandle_t queue = nullptr;
 
     std::shared_ptr<Tca8418> keypad;
@@ -42,5 +44,5 @@ public:
     bool stopLvgl() override;
 
     bool isAttached() const override;
-    lv_indev_t* _Nullable getLvglIndev() override { return kbHandle; }
+    lv_indev_t* TT_NULLABLE getLvglIndev() override { return kbHandle; }
 };

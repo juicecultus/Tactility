@@ -65,7 +65,7 @@ public:
      * @param parameters optional parameter bundle
      * @return the launch id
      */
-    app::LaunchId start(const std::string& id, std::shared_ptr<const Bundle> _Nullable parameters);
+    app::LaunchId start(const std::string& id, std::shared_ptr<const Bundle> TT_NULLABLE parameters);
 
     /**
      * @brief Stops the top-most app (the one that is currently active shown to the user
@@ -86,7 +86,7 @@ public:
     void stopAll(const std::string& id);
 
     /** @return the AppContext of the top-most application */
-    std::shared_ptr<app::AppContext> _Nullable getCurrentAppContext();
+    std::shared_ptr<app::AppContext> TT_NULLABLE getCurrentAppContext();
 
     /** @return true if the app is running anywhere in the app stack (the app does not have to be the top-most one for this to return true) */
     bool isRunning(const std::string& id) const;
@@ -95,6 +95,6 @@ public:
     std::shared_ptr<PubSub<Event>> getPubsub() const { return pubsubExternal; }
 };
 
-std::shared_ptr<LoaderService> _Nullable findLoaderService();
+std::shared_ptr<LoaderService> TT_NULLABLE findLoaderService();
 
 } // namespace

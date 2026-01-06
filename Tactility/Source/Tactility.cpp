@@ -330,7 +330,7 @@ void run(const Configuration& config) {
     TT_LOG_I(TAG, "Starting boot app");
     // The boot app takes care of registering system apps, user services and user apps
     addAppManifest(app::boot::manifest);
-    app::start(app::boot::manifest.appId);
+    app::start(app::boot::manifest.appId, nullptr);
 
     TT_LOG_I(TAG, "Main dispatcher ready");
     while (true) {
@@ -338,7 +338,7 @@ void run(const Configuration& config) {
     }
 }
 
-const Configuration* _Nullable getConfiguration() {
+const Configuration* TT_NULLABLE getConfiguration() {
     return config_instance;
 }
 

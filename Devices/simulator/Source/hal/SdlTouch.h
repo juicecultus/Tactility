@@ -3,9 +3,11 @@
 #include "Tactility/hal/touch/TouchDevice.h"
 #include <Tactility/TactilityCore.h>
 
+#include <Tactility/CoreDefines.h>
+
 class SdlTouch final : public tt::hal::touch::TouchDevice {
 
-    lv_indev_t* _Nullable handle = nullptr;
+    lv_indev_t* TT_NULLABLE handle = nullptr;
 
 public:
 
@@ -26,10 +28,10 @@ public:
 
     bool stopLvgl() override { tt_crash("Not supported"); }
 
-    lv_indev_t* _Nullable getLvglIndev() override { return handle; }
+    lv_indev_t* TT_NULLABLE getLvglIndev() override { return handle; }
 
     bool supportsTouchDriver() override { return false; }
 
-    std::shared_ptr<tt::hal::touch::TouchDriver> _Nullable getTouchDriver() override { return nullptr; };
+    std::shared_ptr<tt::hal::touch::TouchDriver> TT_NULLABLE getTouchDriver() override { return nullptr; };
 };
 

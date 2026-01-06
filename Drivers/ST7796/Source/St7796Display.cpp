@@ -117,31 +117,27 @@ bool St7796Display::createPanelHandle(esp_lcd_panel_io_handle_t ioHandle, esp_lc
 }
 
 lvgl_port_display_cfg_t St7796Display::getLvglPortDisplayConfig(esp_lcd_panel_io_handle_t ioHandle, esp_lcd_panel_handle_t panelHandle) {
-    return {
-        .io_handle = ioHandle,
-        .panel_handle = panelHandle,
-        .control_handle = nullptr,
-        .buffer_size = configuration->bufferSize,
-        .double_buffer = false,
-        .trans_size = 0,
-        .hres = configuration->horizontalResolution,
-        .vres = configuration->verticalResolution,
-        .monochrome = false,
-        .rotation = {
-            .swap_xy = configuration->swapXY,
-            .mirror_x = configuration->mirrorX,
-            .mirror_y = configuration->mirrorY,
-        },
-        .color_format = LV_COLOR_FORMAT_NATIVE,
-        .flags = {
-            .buff_dma = true,
-            .buff_spiram = false,
-            .sw_rotate = false,
-            .swap_bytes = true,
-            .full_refresh = false,
-            .direct_mode = false
-        }
-    };
+    lvgl_port_display_cfg_t config = {};
+    config.io_handle = ioHandle;
+    config.panel_handle = panelHandle;
+    config.control_handle = nullptr;
+    config.buffer_size = configuration->bufferSize;
+    config.double_buffer = false;
+    config.trans_size = 0;
+    config.hres = configuration->horizontalResolution;
+    config.vres = configuration->verticalResolution;
+    config.monochrome = false;
+    config.rotation.swap_xy = configuration->swapXY;
+    config.rotation.mirror_x = configuration->mirrorX;
+    config.rotation.mirror_y = configuration->mirrorY;
+    config.color_format = LV_COLOR_FORMAT_NATIVE;
+    config.flags.buff_dma = true;
+    config.flags.buff_spiram = false;
+    config.flags.sw_rotate = false;
+    config.flags.swap_bytes = true;
+    config.flags.full_refresh = false;
+    config.flags.direct_mode = false;
+    return config;
 }
 
 void St7796Display::setGammaCurve(uint8_t index) {

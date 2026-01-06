@@ -7,6 +7,7 @@
 #include <Tactility/service/Service.h>
 #include <Tactility/service/ServiceContext.h>
 #include <Tactility/service/gps/GpsState.h>
+#include <Tactility/CoreDefines.h>
 
 namespace tt::service::gps {
 
@@ -31,7 +32,7 @@ class GpsService final : public Service {
     bool startGpsDevice(GpsDeviceRecord& deviceRecord);
     static bool stopGpsDevice(GpsDeviceRecord& deviceRecord);
 
-    GpsDeviceRecord* _Nullable findGpsRecord(const std::shared_ptr<hal::gps::GpsDevice>& record);
+    GpsDeviceRecord* TT_NULLABLE findGpsRecord(const std::shared_ptr<hal::gps::GpsDevice>& record);
 
     void onGgaSentence(hal::Device::Id deviceId, const minmea_sentence_gga& gga);
     void onRmcSentence(hal::Device::Id deviceId, const minmea_sentence_rmc& rmc);

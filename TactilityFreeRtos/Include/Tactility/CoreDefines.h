@@ -18,6 +18,22 @@
 #define _TT_ARGCOUNT5(X,...) 5
 #define _TT_ARGCOUNT(X) X
 
+#ifndef _Nullable
+#define _Nullable
+#endif
+
+#ifndef _Nonnull
+#define _Nonnull
+#endif
+
+#ifndef TT_NULLABLE
+#define TT_NULLABLE _Nullable
+#endif
+
+#ifndef TT_NONNULL
+#define TT_NONNULL _Nonnull
+#endif
+
 #if defined(__GNUC__) || defined(__clang__)
 #define TT_DEPRECATED __attribute__((deprecated))
 #elif defined(_MSC_VER)

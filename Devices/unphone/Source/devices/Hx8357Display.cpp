@@ -98,7 +98,9 @@ bool Hx8357Display::stopLvgl() {
     return true;
 }
 
-std::shared_ptr<tt::hal::touch::TouchDevice> _Nullable Hx8357Display::getTouchDevice() {
+#include <Tactility/CoreDefines.h>
+
+std::shared_ptr<tt::hal::touch::TouchDevice> TT_NULLABLE Hx8357Display::getTouchDevice() {
     if (touchDevice == nullptr) {
         touchDevice = std::reinterpret_pointer_cast<tt::hal::touch::TouchDevice>(createTouch());
         TT_LOG_I(TAG, "Created touch device");

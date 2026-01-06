@@ -2,7 +2,7 @@
 
 #include <Tactility/hal/touch/TouchDevice.h>
 #include <Tactility/TactilityCore.h>
-#include <driver/i2c.h>
+#include <Tactility/hal/i2c/I2cCompat.h>
 
 #include <EspLcdTouch.h>
 

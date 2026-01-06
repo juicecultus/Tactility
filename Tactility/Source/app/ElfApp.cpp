@@ -10,6 +10,7 @@
 
 #include <esp_elf.h>
 
+#include <format>
 #include <string>
 #include <utility>
 
@@ -35,13 +36,13 @@ class ElfApp final : public App {
 public:
 
     struct Parameters {
-        CreateData _Nullable createData = nullptr;
-        DestroyData _Nullable destroyData = nullptr;
-        OnCreate _Nullable onCreate = nullptr;
-        OnDestroy _Nullable onDestroy = nullptr;
-        OnShow _Nullable onShow = nullptr;
-        OnHide _Nullable onHide = nullptr;
-        OnResult _Nullable onResult = nullptr;
+        CreateData TT_NULLABLE createData = nullptr;
+        DestroyData TT_NULLABLE destroyData = nullptr;
+        OnCreate TT_NULLABLE onCreate = nullptr;
+        OnDestroy TT_NULLABLE onDestroy = nullptr;
+        OnShow TT_NULLABLE onShow = nullptr;
+        OnHide TT_NULLABLE onHide = nullptr;
+        OnResult TT_NULLABLE onResult = nullptr;
     };
 
     static void setParameters(const Parameters& parameters) {
@@ -203,13 +204,13 @@ size_t ElfApp::staticParametersSetCount = 0;
 std::shared_ptr<Lock> ElfApp::staticParametersLock = std::make_shared<Mutex>();
 
 void setElfAppParameters(
-    CreateData _Nullable createData,
-    DestroyData _Nullable destroyData,
-    OnCreate _Nullable onCreate,
-    OnDestroy _Nullable onDestroy,
-    OnShow _Nullable onShow,
-    OnHide _Nullable onHide,
-    OnResult _Nullable onResult
+    CreateData TT_NULLABLE createData,
+    DestroyData TT_NULLABLE destroyData,
+    OnCreate TT_NULLABLE onCreate,
+    OnDestroy TT_NULLABLE onDestroy,
+    OnShow TT_NULLABLE onShow,
+    OnHide TT_NULLABLE onHide,
+    OnResult TT_NULLABLE onResult
 ) {
     ElfApp::setParameters({
         .createData = createData,

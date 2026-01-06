@@ -7,6 +7,7 @@
 #include <esp_lvgl_port.h>
 #include <esp_lcd_panel_ops.h>
 #include <driver/i2c.h>
+#include <Tactility/hal/i2c/I2c.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
@@ -48,7 +49,8 @@ bool Ssd1306Display::createIoHandle(esp_lcd_panel_io_handle_t& ioHandle) {
         },
     };
 
-    if (esp_lcd_new_panel_io_i2c((esp_lcd_i2c_bus_handle_t)configuration->port, &io_config, &ioHandle) != ESP_OK) {
+    auto handle = tt::hal::i2c::getHandle(configuration->port);
+    if (esp_lcd_new_panel_io_i2c((i2c_master_bus_handle_t)handle, &io_config, &ioHandle) != ESP_OK) {
         TT_LOG_E(TAG, "Failed to create IO handle");
         return false;
     }

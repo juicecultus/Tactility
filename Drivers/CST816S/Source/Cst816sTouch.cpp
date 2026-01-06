@@ -1,10 +1,12 @@
 #include "Cst816Touch.h"
 
+#include <Tactility/hal/i2c/I2c.h>
 #include <esp_lcd_touch_cst816s.h>
 
 bool Cst816sTouch::createIoHandle(esp_lcd_panel_io_handle_t& ioHandle) {
     constexpr esp_lcd_panel_io_i2c_config_t touch_io_config = ESP_LCD_TOUCH_IO_I2C_CST816S_CONFIG();
-    return esp_lcd_new_panel_io_i2c((esp_lcd_i2c_bus_handle_t)configuration->port, &touch_io_config, &ioHandle) == ESP_OK;
+    auto handle = tt::hal::i2c::getHandle(configuration->port);
+    return esp_lcd_new_panel_io_i2c((i2c_master_bus_handle_t)handle, &touch_io_config, &ioHandle) == ESP_OK;
 }
 
 bool Cst816sTouch::createTouchHandle(esp_lcd_panel_io_handle_t ioHandle, const esp_lcd_touch_config_t& touchConfiguration, esp_lcd_touch_handle_t& touchHandle) {

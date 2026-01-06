@@ -120,30 +120,26 @@ bool RgbDisplay::stopLvgl() {
 }
 
 lvgl_port_display_cfg_t RgbDisplay::getLvglPortDisplayConfig() const {
-    return {
-        .io_handle = nullptr,
-        .panel_handle = panelHandle,
-        .control_handle = nullptr,
-        .buffer_size = configuration->bufferConfiguration.size,
-        .double_buffer = configuration->bufferConfiguration.doubleBuffer,
-        .trans_size = 0,
-        .hres = configuration->panelConfig.timings.h_res,
-        .vres = configuration->panelConfig.timings.v_res,
-        .monochrome = false,
-        .rotation = {
-            .swap_xy = configuration->swapXY,
-            .mirror_x = configuration->mirrorX,
-            .mirror_y = configuration->mirrorY,
-        },
-        .color_format = configuration->colorFormat,
-        .flags = {
-            .buff_dma = !configuration->bufferConfiguration.useSpi,
-            .buff_spiram = configuration->bufferConfiguration.useSpi,
-            .sw_rotate = false,
-            .swap_bytes = false,
-            .full_refresh = false,
-            .direct_mode = false
-        }
-    };
+    lvgl_port_display_cfg_t config = {};
+    config.io_handle = nullptr;
+    config.panel_handle = panelHandle;
+    config.control_handle = nullptr;
+    config.buffer_size = configuration->bufferConfiguration.size;
+    config.double_buffer = configuration->bufferConfiguration.doubleBuffer;
+    config.trans_size = 0;
+    config.hres = configuration->panelConfig.timings.h_res;
+    config.vres = configuration->panelConfig.timings.v_res;
+    config.monochrome = false;
+    config.rotation.swap_xy = configuration->swapXY;
+    config.rotation.mirror_x = configuration->mirrorX;
+    config.rotation.mirror_y = configuration->mirrorY;
+    config.color_format = configuration->colorFormat;
+    config.flags.buff_dma = !configuration->bufferConfiguration.useSpi;
+    config.flags.buff_spiram = configuration->bufferConfiguration.useSpi;
+    config.flags.sw_rotate = false;
+    config.flags.swap_bytes = false;
+    config.flags.full_refresh = false;
+    config.flags.direct_mode = false;
+    return config;
 }
 

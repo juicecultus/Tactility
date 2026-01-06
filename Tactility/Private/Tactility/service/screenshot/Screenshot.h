@@ -9,6 +9,8 @@
 #include <Tactility/Mutex.h>
 #include <Tactility/service/Service.h>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::service::screenshot {
 
 enum class Mode {
@@ -48,7 +50,7 @@ public:
     void stop();
 };
 
-std::shared_ptr<ScreenshotService> _Nullable optScreenshotService();
+std::shared_ptr<ScreenshotService> TT_NULLABLE optScreenshotService();
 
 } // namespace
 

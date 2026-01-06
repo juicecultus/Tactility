@@ -2,12 +2,13 @@
 
 #include <EspLcdDisplay.h>
 #include <Tactility/hal/display/DisplayDevice.h>
+#include <Tactility/CoreDefines.h>
 
 #include <driver/gpio.h>
 #include <esp_lcd_panel_io.h>
 #include <esp_lcd_types.h>
 
-class Ssd1306Display final : public EspLcdDisplay {
+class Ssd1306Display final : public tt::hal::display::DisplayDevice {
 
 public:
 
@@ -72,7 +73,7 @@ public:
 
     std::string getDescription() const override { return "SSD1306 monochrome OLED display with ESP-LVGL-PORT monochrome support"; }
 
-    std::shared_ptr<tt::hal::touch::TouchDevice> _Nullable getTouchDevice() override { return configuration->touch; }
+    std::shared_ptr<tt::hal::touch::TouchDevice> TT_NULLABLE getTouchDevice() override { return configuration->touch; }
 
     void setBacklightDuty(uint8_t backlightDuty) override {
         // SSD1306 does not have backlight control

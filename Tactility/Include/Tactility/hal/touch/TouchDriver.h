@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::hal::touch {
 
 class TouchDriver {
@@ -17,7 +19,7 @@ public:
      *
      * @return true when touched and coordinates are available
      */
-    virtual bool getTouchedPoints(uint16_t* x, uint16_t* y, uint16_t* _Nullable strength, uint8_t* pointCount, uint8_t maxPointCount) = 0;
+    virtual bool getTouchedPoints(uint16_t* x, uint16_t* y, uint16_t* TT_NULLABLE strength, uint8_t* pointCount, uint8_t maxPointCount) = 0;
 };
 
 }

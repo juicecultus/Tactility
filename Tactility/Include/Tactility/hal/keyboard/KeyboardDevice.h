@@ -4,6 +4,8 @@
 
 #include <lvgl.h>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::hal::keyboard {
 
 class Display;
@@ -20,7 +22,7 @@ public:
     /** @return true when the keyboard currently is physically attached */
     virtual bool isAttached() const = 0;
 
-    virtual lv_indev_t* _Nullable getLvglIndev() = 0;
+    virtual lv_indev_t* TT_NULLABLE getLvglIndev() = 0;
 };
 
 }

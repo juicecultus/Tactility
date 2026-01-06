@@ -13,7 +13,7 @@
  */
 #pragma once
 
-#include "CoreDefines.h"
+#include <Tactility/CoreDefines.h>
 #include "Log.h"
 
 #include <cassert>

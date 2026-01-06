@@ -2,9 +2,9 @@
 
 #include <cstdio>
 
-#include "Tactility/Thread.h"
+#include <Tactility/Thread.h>
 #include "Check.h"
-#include "CoreDefines.h"
+#include <Tactility/CoreDefines.h>
 #include "Log.h"
 
 #include <Tactility/kernel/Kernel.h>

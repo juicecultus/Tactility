@@ -16,11 +16,13 @@
 #include <set>
 #include <Tactility/service/wifi/WifiSettings.h>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::app::wifimanage {
 
 constexpr auto* TAG = "WifiManageView";
 
-std::shared_ptr<WifiManage> _Nullable optWifiManage();
+std::shared_ptr<WifiManage> TT_NULLABLE optWifiManage();
 
 static uint8_t mapRssiToPercentage(int rssi) {
     auto abs_rssi = std::abs(rssi);

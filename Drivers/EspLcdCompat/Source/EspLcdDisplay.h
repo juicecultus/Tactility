@@ -9,10 +9,10 @@
 
 class TT_DEPRECATED EspLcdDisplay : public tt::hal::display::DisplayDevice {
 
-    esp_lcd_panel_io_handle_t _Nullable ioHandle = nullptr;
-    esp_lcd_panel_handle_t _Nullable panelHandle = nullptr;
-    lv_display_t* _Nullable lvglDisplay = nullptr;
-    std::shared_ptr<tt::hal::display::DisplayDriver> _Nullable displayDriver;
+    esp_lcd_panel_io_handle_t TT_NULLABLE ioHandle = nullptr;
+    esp_lcd_panel_handle_t TT_NULLABLE panelHandle = nullptr;
+    lv_display_t* TT_NULLABLE lvglDisplay = nullptr;
+    std::shared_ptr<tt::hal::display::DisplayDriver> TT_NULLABLE displayDriver;
     std::shared_ptr<tt::Lock> lock;
     lcd_rgb_element_order_t rgbElementOrder;
 
@@ -51,7 +51,7 @@ public:
 
     bool stopLvgl() final;
 
-    lv_display_t* _Nullable getLvglDisplay() const final { return lvglDisplay; }
+    lv_display_t* TT_NULLABLE getLvglDisplay() const final { return lvglDisplay; }
 
     // endregion
 
@@ -60,7 +60,7 @@ public:
     bool supportsDisplayDriver() const override { return true; }
 
     /** @return a NativeDisplay instance if this device supports it */
-    std::shared_ptr<tt::hal::display::DisplayDriver> _Nullable getDisplayDriver() final;
+    std::shared_ptr<tt::hal::display::DisplayDriver> TT_NULLABLE getDisplayDriver() final;
 
     // endregion
 };

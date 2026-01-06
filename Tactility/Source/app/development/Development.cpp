@@ -13,6 +13,7 @@
 #include <Tactility/service/wifi/Wifi.h>
 
 #include <cstring>
+#include <format>
 #include <lvgl.h>
 
 namespace tt::app::development {

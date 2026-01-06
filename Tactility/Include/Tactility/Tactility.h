@@ -5,6 +5,8 @@
 #include <Tactility/hal/Configuration.h>
 #include <Tactility/service/ServiceManifest.h>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt {
 
 namespace app::launcher { extern const AppManifest manifest; }
@@ -27,7 +29,7 @@ void run(const Configuration& config);
  * While technically nullable, this instance is always set if tt_init() succeeds.
  * @return the Configuration instance that was passed on to tt_init() if init is successful
  */
-const Configuration* _Nullable getConfiguration();
+const Configuration* TT_NULLABLE getConfiguration();
 
 /** Provides access to the dispatcher that runs on the main task.
  * @warning This dispatcher is used for WiFi and might block for some time during WiFi connection.
@@ -38,7 +40,7 @@ Dispatcher& getMainDispatcher();
 namespace hal {
 
 /** While technically this configuration is nullable, it's never null after initHeadless() is called. */
-const Configuration* _Nullable getConfiguration();
+const Configuration* TT_NULLABLE getConfiguration();
 
 } // namespace hal
 

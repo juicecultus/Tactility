@@ -1,5 +1,7 @@
 #ifdef ESP_PLATFORM
 
+#include <sdkconfig.h>
+#include <sdkconfig.h>
 #include "tt_app.h"
 #include "tt_app_alertdialog.h"
 #include "tt_app_selectiondialog.h"
@@ -55,6 +57,17 @@
 #include <lvgl.h>
 #include <vector>
 
+extern "C" int *__errno(void);
+
+#ifdef CONFIG_LIBC_PICOLIBC
+extern "C" int *__errno(void);
+#else
+extern "C" int *__errno(void);
+struct _reent;
+extern "C" struct _reent *__getreent(void);
+extern const char _ctype_[];
+#endif
+
 extern "C" {
 
 extern double __floatsidf(int x);
@@ -95,12 +108,14 @@ const esp_elfsym main_symbols[] {
     ESP_ELFSYM_EXPORT(sin),
     // sys/errno.h
     ESP_ELFSYM_EXPORT(__errno),
+#if !defined(CONFIG_LIBC_PICOLIBC)
     // freertos_tasks_c_additions.h
     ESP_ELFSYM_EXPORT(__getreent),
+#endif
 #ifdef __HAVE_LOCALE_INFO__
     // ctype.h
     ESP_ELFSYM_EXPORT(__locale_ctype_ptr),
-#else
+#elif !defined(CONFIG_LIBC_PICOLIBC)
     ESP_ELFSYM_EXPORT(_ctype_),
 #endif
     // getopt.h

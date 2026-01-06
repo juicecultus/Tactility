@@ -5,7 +5,9 @@
 #include <RgbDisplay.h>
 #include <Tactility/Log.h>
 
-std::shared_ptr<tt::hal::touch::TouchDevice> _Nullable createTouch() {
+#include <Tactility/CoreDefines.h>
+
+std::shared_ptr<tt::hal::touch::TouchDevice> TT_NULLABLE createTouch() {
     // Note for future changes: Reset pin is 41 and interrupt pin is 40
     auto configuration = std::make_unique<Gt911Touch::Configuration>(
         I2C_NUM_0,

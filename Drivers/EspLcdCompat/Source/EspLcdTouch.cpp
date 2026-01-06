@@ -77,7 +77,9 @@ bool EspLcdTouch::stopLvgl() {
     return true;
 }
 
-std::shared_ptr<tt::hal::touch::TouchDriver> _Nullable EspLcdTouch::getTouchDriver() {
+#include <Tactility/CoreDefines.h>
+
+std::shared_ptr<tt::hal::touch::TouchDriver> TT_NULLABLE EspLcdTouch::getTouchDriver() {
     assert(lvglDevice == nullptr); // Still attached to LVGL context. Call stopLvgl() first.
 
     if (touchHandle == nullptr) {

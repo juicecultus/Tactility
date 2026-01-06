@@ -33,7 +33,7 @@ public:
 private:
 
     std::unique_ptr<Configuration> configuration;
-    lv_indev_t* _Nullable deviceHandle = nullptr;
+    lv_indev_t* TT_NULLABLE deviceHandle = nullptr;
     FT6X36 driver = FT6X36(configuration->port, configuration->pinInterrupt);
     std::shared_ptr<tt::Thread> driverThread;
     bool interruptDriverThread = false;
@@ -64,14 +64,14 @@ public:
     bool startLvgl(lv_display_t* display) override;
     bool stopLvgl() override;
 
-    lv_indev_t* _Nullable getLvglIndev() override { return deviceHandle; }
+    lv_indev_t* TT_NULLABLE getLvglIndev() override { return deviceHandle; }
 
     class Ft6TouchDriver : public tt::hal::touch::TouchDriver {
     public:
         const Ft6x36Touch& parent;
         Ft6TouchDriver(const Ft6x36Touch& parent) : parent(parent) {}
 
-        bool getTouchedPoints(uint16_t* x, uint16_t* y, uint16_t* _Nullable strength, uint8_t* pointCount, uint8_t maxPointCount) {
+        bool getTouchedPoints(uint16_t* x, uint16_t* y, uint16_t* TT_NULLABLE strength, uint8_t* pointCount, uint8_t maxPointCount) {
             auto lock = parent.mutex.asScopedLock();
             lock.lock();
             if (parent.lastState == LV_INDEV_STATE_PRESSED) {
@@ -88,5 +88,5 @@ public:
 
     bool supportsTouchDriver() override { return true; }
 
-    std::shared_ptr<tt::hal::touch::TouchDriver> _Nullable getTouchDriver() override { return nativeTouch; }
+    std::shared_ptr<tt::hal::touch::TouchDriver> TT_NULLABLE getTouchDriver() override { return nativeTouch; }
 };

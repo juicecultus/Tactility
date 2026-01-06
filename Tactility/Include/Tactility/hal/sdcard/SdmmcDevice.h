@@ -12,6 +12,8 @@
 #include <utility>
 #include <vector>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::hal::sdcard {
 
 /**
@@ -82,7 +84,7 @@ public:
 
     State getState(TickType_t timeout) const override;
 
-    sdmmc_card_t* _Nullable getCard() { return card; }
+    sdmmc_card_t* TT_NULLABLE getCard() { return card; }
 };
 
 }

@@ -12,6 +12,8 @@
 #include <Tactility/service/gps/GpsService.h>
 #include <Tactility/service/wifi/Wifi.h>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::service::statusbar {
 
 constexpr auto* TAG = "StatusbarService";
@@ -88,7 +90,7 @@ static const char* getSdCardStatusIcon(hal::sdcard::SdCardDevice::State state) {
     }
 }
 
-static _Nullable const char* getPowerStatusIcon() {
+static TT_NULLABLE const char* getPowerStatusIcon() {
     // TODO: Support multiple power devices?
     std::shared_ptr<hal::power::PowerDevice> power;
     hal::findDevices<hal::power::PowerDevice>(hal::Device::Type::Power, [&power](const auto& device) {

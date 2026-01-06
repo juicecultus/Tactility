@@ -10,6 +10,8 @@
 #include <minmea.h>
 #include <utility>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::hal::gps {
 
 enum class GpsResponse {
@@ -48,7 +50,7 @@ private:
 
     const GpsConfiguration configuration;
     RecursiveMutex mutex;
-    std::unique_ptr<Thread> _Nullable thread;
+    std::unique_ptr<Thread> TT_NULLABLE thread;
     bool threadInterrupted = false;
     std::vector<GgaSubscription> ggaSubscriptions;
     std::vector<RmcSubscription> rmcSubscriptions;

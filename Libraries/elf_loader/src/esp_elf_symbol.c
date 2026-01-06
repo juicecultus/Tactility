@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include <sdkconfig.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,6 +17,16 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <ctype.h>
+#include <errno.h>
+
+#ifdef CONFIG_LIBC_PICOLIBC
+// Picolibc declarations
+extern int *__errno(void);
+#else
+extern int *__errno(void);
+struct _reent;
+extern struct _reent *__getreent(void);
+#endif
 
 #include "rom/ets_sys.h"
 
@@ -84,11 +95,18 @@ static const struct esp_elfsym g_esp_libc_elfsyms[] = {
     ESP_ELFSYM_EXPORT(pthread_join),
     ESP_ELFSYM_EXPORT(pthread_exit),
 
-    /* newlib */
+    /* newlib / picolibc */
 
+#if defined(CONFIG_LIBC_PICOLIBC)
+    ESP_ELFSYM_EXPORT(__errno),
+#else
     ESP_ELFSYM_EXPORT(__errno),
     ESP_ELFSYM_EXPORT(__getreent),
-#ifdef __HAVE_LOCALE_INFO__
+#endif
+
+#if defined(CONFIG_LIBC_PICOLIBC)
+    // Picolibc symbols if needed
+#elif defined(__HAVE_LOCALE_INFO__)
     ESP_ELFSYM_EXPORT(__locale_ctype_ptr),
 #else
     ESP_ELFSYM_EXPORT(_ctype_),

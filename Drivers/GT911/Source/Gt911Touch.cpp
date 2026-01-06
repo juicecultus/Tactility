@@ -9,7 +9,14 @@
 #define TAG "GT911"
 
 bool Gt911Touch::createIoHandle(esp_lcd_panel_io_handle_t& outHandle) {
-    esp_lcd_panel_io_i2c_config_t io_config = ESP_LCD_TOUCH_IO_I2C_GT911_CONFIG();
+    esp_lcd_panel_io_i2c_config_t io_config = {};
+    io_config.dev_addr = ESP_LCD_TOUCH_IO_I2C_GT911_ADDRESS;
+    io_config.scl_speed_hz = 400000;
+    io_config.control_phase_bytes = 1;
+    io_config.dc_bit_offset = 0;
+    io_config.lcd_cmd_bits = 16;
+    io_config.lcd_param_bits = 0;
+    io_config.flags.disable_control_phase = 1;
 
     /**
      * When the interrupt pin is low, the address is 0x5D. Otherwise it is 0x14.
@@ -25,7 +32,8 @@ bool Gt911Touch::createIoHandle(esp_lcd_panel_io_handle_t& outHandle) {
         return false;
     }
 
-    return esp_lcd_new_panel_io_i2c(configuration->port, &io_config, &outHandle) == ESP_OK;
+    auto handle = tt::hal::i2c::getHandle(configuration->port);
+    return esp_lcd_new_panel_io_i2c((i2c_master_bus_handle_t)handle, &io_config, &outHandle) == ESP_OK;
 }
 
 bool Gt911Touch::createTouchHandle(esp_lcd_panel_io_handle_t ioHandle, const esp_lcd_touch_config_t& configuration, esp_lcd_touch_handle_t& panelHandle) {

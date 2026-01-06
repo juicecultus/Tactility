@@ -157,31 +157,27 @@ bool EspLcdDisplayV2::stopLvgl() {
 }
 
 lvgl_port_display_cfg_t EspLcdDisplayV2::getLvglPortDisplayConfig(std::shared_ptr<EspLcdConfiguration> configuration, esp_lcd_panel_io_handle_t ioHandle, esp_lcd_panel_handle_t panelHandle) {
-    return lvgl_port_display_cfg_t {
-        .io_handle = ioHandle,
-        .panel_handle = panelHandle,
-        .control_handle = nullptr,
-        .buffer_size = getBufferSize(configuration),
-        .double_buffer = false,
-        .trans_size = 0,
-        .hres = configuration->horizontalResolution,
-        .vres = configuration->verticalResolution,
-        .monochrome = configuration->monochrome,
-        .rotation = {
-            .swap_xy = configuration->swapXY,
-            .mirror_x = configuration->mirrorX,
-            .mirror_y = configuration->mirrorY,
-        },
-        .color_format = configuration->lvglColorFormat,
-        .flags = {
-            .buff_dma = 1,
-            .buff_spiram = 0,
-            .sw_rotate = 0,
-            .swap_bytes = configuration->lvglSwapBytes,
-            .full_refresh = 0,
-            .direct_mode = 0
-        }
-    };
+    lvgl_port_display_cfg_t config = {};
+    config.io_handle = ioHandle;
+    config.panel_handle = panelHandle;
+    config.control_handle = nullptr;
+    config.buffer_size = getBufferSize(configuration);
+    config.double_buffer = false;
+    config.trans_size = 0;
+    config.hres = configuration->horizontalResolution;
+    config.vres = configuration->verticalResolution;
+    config.monochrome = configuration->monochrome;
+    config.rotation.swap_xy = configuration->swapXY;
+    config.rotation.mirror_x = configuration->mirrorX;
+    config.rotation.mirror_y = configuration->mirrorY;
+    config.color_format = configuration->lvglColorFormat;
+    config.flags.buff_dma = 1;
+    config.flags.buff_spiram = 0;
+    config.flags.sw_rotate = 0;
+    config.flags.swap_bytes = configuration->lvglSwapBytes;
+    config.flags.full_refresh = 0;
+    config.flags.direct_mode = 0;
+    return config;
 }
 
 std::shared_ptr<tt::hal::display::DisplayDriver> EspLcdDisplayV2::getDisplayDriver() {

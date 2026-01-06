@@ -31,17 +31,17 @@ void download(
 
         auto certificate_length = strlen(reinterpret_cast<const char*>(certificate.get())) + 1;
 
-        // TODO: Fix for missing initializer warnings
-        auto config = std::make_unique<esp_http_client_config_t>(esp_http_client_config_t {
-            .url = url.c_str(),
-            .auth_type = HTTP_AUTH_TYPE_NONE,
-            .cert_pem = reinterpret_cast<const char*>(certificate.get()),
-            .cert_len = certificate_length,
-            .tls_version = ESP_HTTP_CLIENT_TLS_VER_TLS_1_3,
-            .method = HTTP_METHOD_GET,
-            .timeout_ms = 5000,
-            .transport_type = HTTP_TRANSPORT_OVER_SSL
-        });
+        esp_http_client_config_t config_val = {};
+        config_val.url = url.c_str();
+        config_val.auth_type = HTTP_AUTH_TYPE_NONE;
+        config_val.cert_pem = reinterpret_cast<const char*>(certificate.get());
+        config_val.cert_len = certificate_length;
+        config_val.tls_version = ESP_HTTP_CLIENT_TLS_VER_TLS_1_3;
+        config_val.method = HTTP_METHOD_GET;
+        config_val.timeout_ms = 5000;
+        config_val.transport_type = HTTP_TRANSPORT_OVER_SSL;
+
+        auto config = std::make_unique<esp_http_client_config_t>(config_val);
 
         auto client = std::make_unique<EspHttpClient>();
         if (!client->init(std::move(config))) {

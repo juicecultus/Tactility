@@ -10,6 +10,8 @@
 // Forward declarations
 typedef struct _lv_obj_t lv_obj_t;
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::app {
 
 // Forward declarations
@@ -44,7 +46,7 @@ public:
     virtual void onDestroy(AppContext& appContext) {}
     virtual void onShow(AppContext& appContext, lv_obj_t* parent) {}
     virtual void onHide(AppContext& appContext) {}
-    virtual void onResult(AppContext& appContext, LaunchId launchId, Result result, std::unique_ptr<Bundle> _Nullable resultData) {}
+    virtual void onResult(AppContext& appContext, LaunchId launchId, Result result, std::unique_ptr<Bundle> TT_NULLABLE resultData) {}
 
     Mutex& getMutex() { return mutex; }
 
@@ -83,7 +85,7 @@ std::shared_ptr<App> create() { return std::shared_ptr<T>(new T); }
  * @param[in] id application name or id
  * @param[in] parameters optional parameters to pass onto the application
  */
-LaunchId start(const std::string& id, std::shared_ptr<const Bundle> _Nullable parameters = nullptr);
+LaunchId start(const std::string& id, std::shared_ptr<const Bundle> TT_NULLABLE parameters = nullptr);
 
 /** @brief Stop the currently showing app. Show the previous app if any app was still running. */
 void stop();
@@ -103,10 +105,10 @@ void stopAll(const std::string& id);
 bool isRunning(const std::string& id);
 
 /** @return the currently running app context (it is only ever null before the splash screen is shown) */
-std::shared_ptr<AppContext> _Nullable getCurrentAppContext();
+std::shared_ptr<AppContext> TT_NULLABLE getCurrentAppContext();
 
 /** @return the currently running app (it is only ever null before the splash screen is shown) */
-std::shared_ptr<App> _Nullable getCurrentApp();
+std::shared_ptr<App> TT_NULLABLE getCurrentApp();
 
 bool install(const std::string& path);
 

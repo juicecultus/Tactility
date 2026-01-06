@@ -10,6 +10,16 @@
 
 namespace tt::hal::i2c {
 
+#ifdef ESP_PLATFORM
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+typedef i2c_master_bus_handle_t bus_handle_t;
+#else
+typedef i2c_port_t bus_handle_t;
+#endif
+#else
+typedef i2c_port_t bus_handle_t;
+#endif
+
 constexpr TickType_t defaultTimeout = 10 / portTICK_PERIOD_MS;
 
 enum class InitMode {
@@ -59,6 +69,9 @@ bool stop(i2c_port_t port);
 
 /** @return true if the bus is started */
 bool isStarted(i2c_port_t port);
+
+/** @return the bus handle for the specified port */
+bus_handle_t getHandle(i2c_port_t port);
 
 /** Read bytes in master mode. */
 bool masterRead(i2c_port_t port, uint8_t address, uint8_t* data, size_t dataSize, TickType_t timeout = defaultTimeout);

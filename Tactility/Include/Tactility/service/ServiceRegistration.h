@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Tactility/CoreDefines.h>
 #include "ServiceManifest.h"
 #include "Service.h"
 
@@ -40,26 +41,26 @@ State getState(const std::string& id);
  * @param[in] id the id as defined in the manifest
  * @return the matching manifest or nullptr when it wasn't found
  */
-std::shared_ptr<const ServiceManifest> _Nullable findManifestById(const std::string& id);
+std::shared_ptr<const ServiceManifest> TT_NULLABLE findManifestById(const std::string& id);
 
 /** Find a ServiceContext by its manifest id.
  * @param[in] id the id as defined in the manifest
  * @return the service context or nullptr when it wasn't found
  */
-std::shared_ptr<ServiceContext> _Nullable findServiceContextById(const std::string& id);
+std::shared_ptr<ServiceContext> TT_NULLABLE findServiceContextById(const std::string& id);
 
 /** Find a Service by its manifest id.
  * @param[in] id the id as defined in the manifest
  * @return the service context or nullptr when it wasn't found
  */
-std::shared_ptr<Service> _Nullable findServiceById(const std::string& id);
+std::shared_ptr<Service> TT_NULLABLE findServiceById(const std::string& id);
 
 /** Find a Service by its manifest id.
  * @param[in] id the id as defined in the manifest
  * @return the service context or nullptr when it wasn't found
  */
 template <typename T>
-std::shared_ptr<T> _Nullable findServiceById(const std::string& id) {
+std::shared_ptr<T> TT_NULLABLE findServiceById(const std::string& id) {
     return std::static_pointer_cast<T>(findServiceById(id));
 }
 

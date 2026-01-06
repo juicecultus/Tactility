@@ -21,10 +21,10 @@
 
 class Hx8357Display : public tt::hal::display::DisplayDevice {
 
-    uint8_t* _Nullable buffer = nullptr;
-    lv_display_t* _Nullable lvglDisplay = nullptr;
-    std::shared_ptr<tt::hal::touch::TouchDevice> _Nullable touchDevice;
-    std::shared_ptr<tt::hal::display::DisplayDriver> _Nullable nativeDisplay;
+    uint8_t* TT_NULLABLE buffer = nullptr;
+    lv_display_t* TT_NULLABLE lvglDisplay = nullptr;
+    std::shared_ptr<tt::hal::touch::TouchDevice> TT_NULLABLE touchDevice;
+    std::shared_ptr<tt::hal::display::DisplayDriver> TT_NULLABLE nativeDisplay;
 
     class Hx8357Driver : public tt::hal::display::DisplayDriver {
         std::shared_ptr<tt::Lock> lock = tt::hal::spi::getLock(SPI2_HOST);
@@ -33,6 +33,7 @@ class Hx8357Display : public tt::hal::display::DisplayDevice {
         uint16_t getPixelWidth() const override { return UNPHONE_LCD_HORIZONTAL_RESOLUTION; }
         uint16_t getPixelHeight() const override { return UNPHONE_LCD_VERTICAL_RESOLUTION; }
         bool drawBitmap(int xStart, int yStart, int xEnd, int yEnd, const void* pixelData) override;
+        bool getTouchedPoints(uint16_t* x, uint16_t* y, uint16_t* TT_NULLABLE strength, uint8_t* pointCount, uint8_t maxPointCount) override;
         std::shared_ptr<tt::Lock> getLock() const override { return lock; }
     };
 
@@ -51,14 +52,14 @@ public:
 
     bool stopLvgl() override;
 
-    std::shared_ptr<tt::hal::touch::TouchDevice> _Nullable getTouchDevice() override;
+    std::shared_ptr<tt::hal::touch::TouchDevice> TT_NULLABLE getTouchDevice() override;
 
-    lv_display_t* _Nullable getLvglDisplay() const override { return lvglDisplay; }
+    lv_display_t* TT_NULLABLE getLvglDisplay() const override { return lvglDisplay; }
 
     // TODO: Set to true after fixing UnPhoneDisplayDriver
     bool supportsDisplayDriver() const override { return false; }
 
-    std::shared_ptr<tt::hal::display::DisplayDriver> _Nullable getDisplayDriver() override {
+    std::shared_ptr<tt::hal::display::DisplayDriver> TT_NULLABLE getDisplayDriver() override {
         if (nativeDisplay == nullptr) {
             nativeDisplay = std::make_shared<Hx8357Driver>();
         }

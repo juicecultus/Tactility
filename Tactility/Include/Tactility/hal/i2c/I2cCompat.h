@@ -2,8 +2,14 @@
 
 #ifdef ESP_PLATFORM
 
+#include <esp_idf_version.h>
 #include <hal/i2c_types.h>
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+#include <driver/i2c_types_legacy.h>
+#include <driver/i2c_master.h>
+#else
 #include <driver/i2c.h>
+#endif
 
 #else
 

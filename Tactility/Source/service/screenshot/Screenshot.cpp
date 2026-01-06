@@ -10,13 +10,15 @@
 #include <lvgl.h>
 #include <memory>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::service::screenshot {
 
 constexpr auto* TAG = "ScreenshotService";
 
 extern const ServiceManifest manifest;
 
-std::shared_ptr<ScreenshotService> _Nullable optScreenshotService() {
+std::shared_ptr<ScreenshotService> TT_NULLABLE optScreenshotService() {
     return service::findServiceById<ScreenshotService>(manifest.id);
 }
 

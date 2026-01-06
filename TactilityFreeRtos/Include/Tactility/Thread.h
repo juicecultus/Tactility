@@ -3,6 +3,7 @@
 #include "freertoscompat/Task.h"
 #include "kernel/Kernel.h"
 #include "Mutex.h"
+#include "CoreDefines.h"
 
 #include <cassert>
 #include <functional>
@@ -154,7 +155,7 @@ public:
         mutex.unlock();
     }
 
-    void setStateCallback(StateCallback callback, _Nullable void* callbackContext = nullptr) {
+    void setStateCallback(StateCallback callback, TT_NULLABLE void* callbackContext = nullptr) {
         mutex.lock();
         assert(state == State::Stopped);
         stateCallback = callback;

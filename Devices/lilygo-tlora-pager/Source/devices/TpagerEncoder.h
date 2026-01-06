@@ -3,9 +3,11 @@
 #include <Tactility/hal/encoder/EncoderDevice.h>
 #include <driver/pulse_cnt.h>
 
+#include <Tactility/CoreDefines.h>
+
 class TpagerEncoder final : public tt::hal::encoder::EncoderDevice {
 
-    lv_indev_t* _Nullable encHandle = nullptr;
+    lv_indev_t* TT_NULLABLE encHandle = nullptr;
     pcnt_unit_handle_t encPcntUnit = nullptr;
 
     void initEncoder();
@@ -25,5 +27,5 @@ public:
 
     int getEncoderPulses() const;
 
-    lv_indev_t* _Nullable getLvglIndev() override { return encHandle; }
+    lv_indev_t* TT_NULLABLE getLvglIndev() override { return encHandle; }
 };

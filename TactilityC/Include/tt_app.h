@@ -5,7 +5,10 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-#include <lvgl.h>
+#include <Tactility/CoreDefines.h>
+
+// Forward declarations
+typedef struct _lv_obj_t lv_obj_t;
 
 #ifdef __cplusplus
 extern "C" {
@@ -25,34 +28,34 @@ typedef unsigned int AppLaunchId;
 /** Important: These function types must map to t::app types exactly */
 typedef void* (*AppCreateData)();
 typedef void (*AppDestroyData)(void* data);
-typedef void (*AppOnCreate)(AppHandle app, void* _Nullable data);
-typedef void (*AppOnDestroy)(AppHandle app, void* _Nullable data);
-typedef void (*AppOnShow)(AppHandle app, void* _Nullable data, lv_obj_t* parent);
-typedef void (*AppOnHide)(AppHandle app, void* _Nullable data);
-typedef void (*AppOnResult)(AppHandle app, void* _Nullable data, AppLaunchId launchId, AppResult result, BundleHandle resultData);
+typedef void (*AppOnCreate)(AppHandle app, void* TT_NULLABLE data);
+typedef void (*AppOnDestroy)(AppHandle app, void* TT_NULLABLE data);
+typedef void (*AppOnShow)(AppHandle app, void* TT_NULLABLE data, lv_obj_t* parent);
+typedef void (*AppOnHide)(AppHandle app, void* TT_NULLABLE data);
+typedef void (*AppOnResult)(AppHandle app, void* TT_NULLABLE data, AppLaunchId launchId, AppResult result, BundleHandle resultData);
 
 typedef struct {
     /** The application can allocate data to re-use later (e.g. struct with state) */
-    AppCreateData _Nullable createData;
+    AppCreateData TT_NULLABLE createData;
     /** If createData is specified, this one must be specified too */
-    AppDestroyData _Nullable destroyData;
+    AppDestroyData TT_NULLABLE destroyData;
     /** Called when the app is launched (started) */
-    AppOnCreate _Nullable onCreate;
+    AppOnCreate TT_NULLABLE onCreate;
     /** Called when the app is exited (stopped) */
-    AppOnDestroy _Nullable onDestroy;
+    AppOnDestroy TT_NULLABLE onDestroy;
     /** Called when the app is about to be shown to the user (app becomes visible) */
-    AppOnShow _Nullable onShow;
+    AppOnShow TT_NULLABLE onShow;
     /** Called when the app is about to be invisible to the user (e.g. other app was launched by this app, and this app goes to the background) */
-    AppOnHide _Nullable onHide;
+    AppOnHide TT_NULLABLE onHide;
     /** Called when the app receives a result after launching another app */
-    AppOnResult _Nullable onResult;
+    AppOnResult TT_NULLABLE onResult;
 } AppRegistration;
 
 /** This is used to register the manifest of an external app. */
 void tt_app_register(const AppRegistration app);
 
 /** @return the bundle that belongs to this application, or null if it wasn't started with parameters. */
-BundleHandle _Nullable tt_app_get_parameters(AppHandle handle);
+BundleHandle TT_NULLABLE tt_app_get_parameters(AppHandle handle);
 
 /**
  * Set the result before closing an app.
@@ -61,7 +64,7 @@ BundleHandle _Nullable tt_app_get_parameters(AppHandle handle);
  * @param[in] result the result state to set
  * @param[in] bundle the result bundle to set
  */
-void tt_app_set_result(AppHandle handle, AppResult result, BundleHandle _Nullable bundle);
+void tt_app_set_result(AppHandle handle, AppResult result, BundleHandle TT_NULLABLE bundle);
 
 /** @return true if a result was set for this app context */
 bool tt_app_has_result(AppHandle handle);

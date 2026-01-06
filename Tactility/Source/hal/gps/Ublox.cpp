@@ -2,6 +2,7 @@
 #include <Tactility/hal/gps/UbloxMessages.h>
 #include <Tactility/hal/uart/Uart.h>
 #include <Tactility/kernel/Kernel.h>
+#include <format>
 #include <Tactility/Log.h>
 
 #include <cstring>

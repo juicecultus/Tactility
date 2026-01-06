@@ -31,6 +31,8 @@ if (DEFINED ENV{ESP_IDF_VERSION})
         "TactilityC"
         "TactilityCore"
         "TactilityFreeRtos"
+        "Libraries/epdiy"
+        "Libraries/cJSON"
         "Libraries/esp_lvgl_port"
         "Libraries/elf_loader"
         "Libraries/lvgl"

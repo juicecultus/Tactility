@@ -87,11 +87,11 @@ bool listDirectory(
     return true;
 }
 
-int scandir(
+int scanDirectory(
     const std::string& path,
     std::vector<dirent>& outList,
-    ScandirFilter _Nullable filterMethod,
-    ScandirSort _Nullable sortMethod
+    ScandirFilter TT_NULLABLE filterMethod,
+    ScandirSort TT_NULLABLE sortMethod
 ) {
     auto lock = getLock(path)->asScopedLock();
     lock.lock();
@@ -113,7 +113,7 @@ int scandir(
     closedir(dir);
 
     if (sortMethod != nullptr) {
-        std::ranges::sort(outList, sortMethod);
+        std::sort(outList.begin(), outList.end(), sortMethod);
     }
 
     TT_LOG_I(TAG, "scandir finish");
@@ -308,7 +308,7 @@ bool deleteRecursively(const std::string& path) {
 
     if (isDirectory(path)) {
         std::vector<dirent> entries;
-        if (scandir(path, entries) < 0) {
+        if (tt::file::scanDirectory(path, entries, nullptr, nullptr) < 0) {
             TT_LOG_E(TAG, "Failed to scan directory %s", path.c_str());
             return false;
         }

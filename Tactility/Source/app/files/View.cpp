@@ -15,6 +15,7 @@
 #include <Tactility/StringUtils.h>
 #include <Tactility/Tactility.h>
 
+#include <format>
 #include <cstring>
 #include <cstdio>
 #include <unistd.h>

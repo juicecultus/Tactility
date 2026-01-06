@@ -5,6 +5,8 @@
 #include <Tactility/Lock.h>
 #include <Tactility/freertoscompat/RTOS.h>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::hal::spi {
 
 constexpr TickType_t defaultTimeout = 10 / portTICK_PERIOD_MS;
@@ -24,7 +26,7 @@ struct Configuration {
     /** Whether configuration can be changed. */
     bool isMutable;
     /** Optional custom lock - otherwise creates one internally */
-    std::shared_ptr<Lock> _Nullable lock;
+    std::shared_ptr<Lock> TT_NULLABLE lock;
 };
 
 enum class Status {

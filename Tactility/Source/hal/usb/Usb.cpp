@@ -6,6 +6,8 @@
 
 #include <Tactility/Log.h>
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::hal::usb {
 
 constexpr auto* TAG = "usb";
@@ -19,7 +21,7 @@ struct BootModeData {
 static Mode currentMode = Mode::Default;
 static RTC_NOINIT_ATTR BootModeData bootModeData;
 
-sdmmc_card_t* _Nullable getCard() {
+sdmmc_card_t* TT_NULLABLE getCard() {
     auto sdcards = findDevices<sdcard::SpiSdCardDevice>(Device::Type::SdCard);
 
     std::shared_ptr<sdcard::SpiSdCardDevice> usable_sdcard;

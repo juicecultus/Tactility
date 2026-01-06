@@ -19,6 +19,8 @@
 #include <Tactility/MountPoints.h>
 #endif
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::app::systeminfo {
 
 constexpr auto* TAG = "SystemInfo";
@@ -274,7 +276,7 @@ extern const AppManifest manifest;
 
 class SystemInfoApp;
 
-static std::shared_ptr<SystemInfoApp> _Nullable optApp() {
+static std::shared_ptr<SystemInfoApp> TT_NULLABLE optApp() {
     auto appContext = getCurrentAppContext();
     if (appContext != nullptr && appContext->getManifest().appId == manifest.appId) {
         return std::static_pointer_cast<SystemInfoApp>(appContext->getApp());

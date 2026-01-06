@@ -6,6 +6,8 @@
 #include <unordered_map>
 #include <Tactility/file/File.h>
 
+#include <Tactility/CoreDefines.h>
+
 #define TAG "app"
 
 namespace tt::app {
@@ -38,7 +40,7 @@ bool removeAppManifest(const std::string& id) {
     return app_manifest_map.erase(id) == 1;
 }
 
-_Nullable std::shared_ptr<AppManifest> findAppManifestById(const std::string& id) {
+TT_NULLABLE std::shared_ptr<AppManifest> findAppManifestById(const std::string& id) {
     hash_mutex.lock();
     auto result = app_manifest_map.find(id);
     hash_mutex.unlock();

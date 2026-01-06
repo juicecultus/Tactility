@@ -9,14 +9,14 @@
 class EspLcdTouch : public tt::hal::touch::TouchDevice {
 
     esp_lcd_touch_config_t config;
-    esp_lcd_panel_io_handle_t _Nullable ioHandle = nullptr;
-    esp_lcd_touch_handle_t _Nullable touchHandle = nullptr;
-    lv_indev_t* _Nullable lvglDevice = nullptr;
+    esp_lcd_panel_io_handle_t TT_NULLABLE ioHandle = nullptr;
+    esp_lcd_touch_handle_t TT_NULLABLE touchHandle = nullptr;
+    lv_indev_t* TT_NULLABLE lvglDevice = nullptr;
     std::shared_ptr<tt::hal::touch::TouchDriver> touchDriver;
 
 protected:
 
-    esp_lcd_touch_handle_t _Nullable getTouchHandle() const { return touchHandle; }
+    esp_lcd_touch_handle_t TT_NULLABLE getTouchHandle() const { return touchHandle; }
 
     virtual bool createIoHandle(esp_lcd_panel_io_handle_t& ioHandle) = 0;
 
@@ -36,9 +36,9 @@ public:
 
     bool stopLvgl() final;
 
-    lv_indev_t* _Nullable getLvglIndev() final { return lvglDevice; }
+    lv_indev_t* TT_NULLABLE getLvglIndev() final { return lvglDevice; }
 
     bool supportsTouchDriver() override { return true; }
 
-    std::shared_ptr<tt::hal::touch::TouchDriver> _Nullable getTouchDriver() final;
+    std::shared_ptr<tt::hal::touch::TouchDriver> TT_NULLABLE getTouchDriver() final;
 };

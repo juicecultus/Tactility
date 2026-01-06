@@ -83,7 +83,7 @@ static void importWifiAp(const std::string& filePath) {
 
 static void importWifiApSettingsFromDir(const std::string& path) {
     std::vector<dirent> dirent_list;
-    if (file::scandir(path, dirent_list, [](const dirent* entry) {
+    if (file::scanDirectory(path, dirent_list, [](const dirent* entry) {
         switch (entry->d_type) {
             case file::TT_DT_DIR:
             case file::TT_DT_CHR:

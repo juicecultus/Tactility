@@ -8,6 +8,8 @@ namespace tt::hal::touch {
 class TouchDevice;
 }
 
+#include <Tactility/CoreDefines.h>
+
 namespace tt::hal::display {
 
 class DisplayDriver;
@@ -26,7 +28,7 @@ public:
     virtual bool isPoweredOn() const { return true; }
     virtual bool supportsPowerControl() const { return false; }
 
-    virtual std::shared_ptr<touch::TouchDevice> _Nullable getTouchDevice() = 0;
+    virtual std::shared_ptr<touch::TouchDevice> TT_NULLABLE getTouchDevice() = 0;
 
     /** Set a value in the range [0, 255] */
     virtual void setBacklightDuty(uint8_t backlightDuty) { /* NO-OP */ }
@@ -40,10 +42,10 @@ public:
     virtual bool startLvgl() = 0;
     virtual bool stopLvgl() = 0;
 
-    virtual lv_display_t* _Nullable getLvglDisplay() const = 0;
+    virtual lv_display_t* TT_NULLABLE getLvglDisplay() const = 0;
 
     virtual bool supportsDisplayDriver() const = 0;
-    virtual std::shared_ptr<DisplayDriver> _Nullable getDisplayDriver() = 0;
+    virtual std::shared_ptr<DisplayDriver> TT_NULLABLE getDisplayDriver() = 0;
 };
 
 } // namespace tt::hal::display

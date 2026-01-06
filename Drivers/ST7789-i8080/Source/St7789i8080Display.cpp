@@ -292,31 +292,26 @@ bool St7789i8080Display::startLvgl() {
     }
 
     // Create LVGL display using lvgl_port
-    lvgl_port_display_cfg_t display_cfg = {
-        .io_handle = ioHandle,
-        .panel_handle = panelHandle,
-        .control_handle = nullptr,
-        .buffer_size = configuration.bufferSize,
-        .double_buffer = false,
-        .trans_size = 0,
-        .hres = configuration.horizontalResolution,
-        .vres = configuration.verticalResolution,
-        .monochrome = false,
-        .rotation = {
-            .swap_xy = configuration.swapXY,
-            .mirror_x = configuration.mirrorX,
-            .mirror_y = configuration.mirrorY,
-        },
-        .color_format = LV_COLOR_FORMAT_RGB565,
-        .flags = {
-            .buff_dma = true,
-            .buff_spiram = false,
-            .sw_rotate = true,
-            .swap_bytes = true,
-            .full_refresh = false,
-            .direct_mode = false
-        }
-    };
+    lvgl_port_display_cfg_t display_cfg = {};
+    display_cfg.io_handle = ioHandle;
+    display_cfg.panel_handle = panelHandle;
+    display_cfg.control_handle = nullptr;
+    display_cfg.buffer_size = configuration.bufferSize;
+    display_cfg.double_buffer = false;
+    display_cfg.trans_size = 0;
+    display_cfg.hres = configuration.horizontalResolution;
+    display_cfg.vres = configuration.verticalResolution;
+    display_cfg.monochrome = false;
+    display_cfg.rotation.swap_xy = configuration.swapXY;
+    display_cfg.rotation.mirror_x = configuration.mirrorX;
+    display_cfg.rotation.mirror_y = configuration.mirrorY;
+    display_cfg.color_format = LV_COLOR_FORMAT_RGB565;
+    display_cfg.flags.buff_dma = true;
+    display_cfg.flags.buff_spiram = false;
+    display_cfg.flags.sw_rotate = true;
+    display_cfg.flags.swap_bytes = true;
+    display_cfg.flags.full_refresh = false;
+    display_cfg.flags.direct_mode = false;
 
     // Create the LVGL display
     lvglDisplay = lvgl_port_add_disp(&display_cfg);

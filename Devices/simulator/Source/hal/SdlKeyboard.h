@@ -3,9 +3,11 @@
 #include <Tactility/hal/keyboard/KeyboardDevice.h>
 #include <Tactility/TactilityCore.h>
 
+#include <Tactility/CoreDefines.h>
+
 class SdlKeyboard final : public tt::hal::keyboard::KeyboardDevice {
 
-    lv_indev_t* _Nullable handle = nullptr;
+    lv_indev_t* TT_NULLABLE handle = nullptr;
 
 public:
 
@@ -21,5 +23,5 @@ public:
 
     bool isAttached() const override { return true; }
 
-    lv_indev_t* _Nullable getLvglIndev() override { return handle; }
+    lv_indev_t* TT_NULLABLE getLvglIndev() override { return handle; }
 };
