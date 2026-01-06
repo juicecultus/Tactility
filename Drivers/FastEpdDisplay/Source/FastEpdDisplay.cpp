@@ -22,7 +22,21 @@ void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t
     // For a 90° clockwise transform:
     //  x_native = y
     //  y_native = (native_height - 1) - x
-    const int native_height = 540;
+    const int native_width = self->epd.width();
+    const int native_height = self->epd.height();
+
+    // Compute the native line range that will be affected by this flush.
+    // With our mapping y_native = (native_height - 1) - x
+    // So x range maps to y_native range.
+    int start_line = (native_height - 1) - (int)area->x2;
+    int end_line = (native_height - 1) - (int)area->x1;
+    if (start_line > end_line) {
+        const int tmp = start_line;
+        start_line = end_line;
+        end_line = tmp;
+    }
+    if (start_line < 0) start_line = 0;
+    if (end_line >= native_height) end_line = native_height - 1;
 
     for (int32_t y = area->y1; y <= area->y2; y++) {
         for (int32_t x = area->x1; x <= area->x2; x++) {
@@ -31,12 +45,18 @@ void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t
 
             const int x_native = y;
             const int y_native = (native_height - 1) - x;
+
+            // Be defensive: any out-of-range drawPixelFast will corrupt memory.
+            if (x_native < 0 || x_native >= native_width || y_native < 0 || y_native >= native_height) {
+                continue;
+            }
             self->epd.drawPixelFast(x_native, y_native, color);
         }
     }
 
-    // First pass: brute-force update. Once stable, we can compute native line bounds.
-    self->epd.partialUpdate(false, 0, 4095);
+    if (start_line <= end_line) {
+        self->epd.partialUpdate(false, start_line, end_line);
+    }
 
     lv_display_flush_ready(disp);
 }
