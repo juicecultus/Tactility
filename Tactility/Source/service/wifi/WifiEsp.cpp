@@ -19,6 +19,7 @@
 #include <Tactility/service/wifi/WifiSettings.h>
 
 #include <lwip/esp_netif_net_stack.h>
+#include <esp_heap_caps.h>
 #include <freertos/FreeRTOS.h>
 #include <atomic>
 #include <cstring>
@@ -133,6 +134,14 @@ public:
 
 static std::shared_ptr<Wifi> wifi_singleton;
 
+static bool check_heap_integrity(const char* stage) {
+    const bool ok = heap_caps_check_integrity_all(true);
+    if (!ok) {
+        TT_LOG_E(TAG, "Heap corruption detected (%s)", stage);
+    }
+    return ok;
+}
+
 
 // region Public functions
 
@@ -175,6 +184,12 @@ void scan() {
     TT_LOG_I(TAG, "scan()");
     auto wifi = wifi_singleton;
     if (wifi == nullptr) {
+        return;
+    }
+
+    if (!check_heap_integrity("after esp_wifi_start")) {
+        wifi->setRadioState(RadioState::On);
+        publish_event(wifi, WifiEvent::ConnectionFailed);
         return;
     }
 
@@ -552,6 +567,13 @@ static void dispatchEnable(std::shared_ptr<Wifi> wifi) {
     auto lock = wifi->radioMutex.asScopedLock();
     if (lock.lock(50 / portTICK_PERIOD_MS)) {
         TT_LOG_I(TAG, "Enabling");
+
+        if (!check_heap_integrity("before esp_wifi_init")) {
+            wifi->setRadioState(RadioState::Off);
+            publish_event(wifi, WifiEvent::RadioStateOff);
+            return;
+        }
+
         wifi->setRadioState(RadioState::OnPending);
         publish_event(wifi, WifiEvent::RadioStateOnPending);
 
@@ -570,6 +592,13 @@ static void dispatchEnable(std::shared_ptr<Wifi> wifi) {
                 TT_LOG_E(TAG, "Insufficient memory");
             }
             wifi->setRadioState(RadioState::Off);
+            publish_event(wifi, WifiEvent::RadioStateOff);
+            return;
+        }
+
+        if (!check_heap_integrity("after esp_wifi_init")) {
+            wifi->setRadioState(RadioState::Off);
+            esp_wifi_deinit();
             publish_event(wifi, WifiEvent::RadioStateOff);
             return;
         }
@@ -766,11 +795,19 @@ static void dispatchConnect(std::shared_ptr<Wifi> wifi) {
     config.sta.threshold.rssi = -127;
     config.sta.pmf_cfg.capable = true;
 
-    memcpy(config.sta.ssid, wifi_singleton->connection_target.ssid.c_str(), wifi_singleton->connection_target.ssid.size());
+    const size_t ssid_len = std::min(wifi_singleton->connection_target.ssid.size(), sizeof(config.sta.ssid) - 1);
+    memcpy(config.sta.ssid, wifi_singleton->connection_target.ssid.c_str(), ssid_len);
 
-    if (wifi_singleton->connection_target.password[0] != 0x00) {
-        memcpy(config.sta.password, wifi_singleton->connection_target.password.c_str(), wifi_singleton->connection_target.password.size());
-        config.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
+    if (!wifi_singleton->connection_target.password.empty()) {
+        const size_t pass_len = std::min(wifi_singleton->connection_target.password.size(), sizeof(config.sta.password) - 1);
+        memcpy(config.sta.password, wifi_singleton->connection_target.password.c_str(), pass_len);
+        config.sta.threshold.authmode = WIFI_AUTH_WPA2_WPA3_PSK;
+    }
+
+    if (!check_heap_integrity("before esp_wifi_set_config/esp_wifi_start")) {
+        wifi->setRadioState(RadioState::On);
+        publish_event(wifi, WifiEvent::ConnectionFailed);
+        return;
     }
 
     TT_LOG_I(TAG, "esp_wifi_set_config()");
