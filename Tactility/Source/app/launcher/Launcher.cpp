@@ -63,6 +63,37 @@ class LauncherApp final : public App {
         return apps_button;
     }
 
+    static lv_obj_t* createTextAppButton(lv_obj_t* parent, hal::UiScale uiScale, const char* text, const char* appId, int32_t itemMargin, bool isLandscape) {
+        auto button_size = getButtonSize(uiScale);
+
+        auto* apps_button = lv_button_create(parent);
+        lv_obj_set_style_pad_all(apps_button, 0, LV_STATE_DEFAULT);
+        if (isLandscape) {
+            lv_obj_set_style_margin_hor(apps_button, itemMargin, LV_STATE_DEFAULT);
+        } else {
+            lv_obj_set_style_margin_ver(apps_button, itemMargin, LV_STATE_DEFAULT);
+        }
+
+        lv_obj_set_style_shadow_width(apps_button, 0, LV_STATE_DEFAULT);
+
+        lv_obj_set_style_bg_color(apps_button, lv_color_white(), LV_STATE_DEFAULT);
+        lv_obj_set_style_bg_opa(apps_button, LV_OPA_COVER, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_color(apps_button, lv_color_black(), LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(apps_button, 2, LV_STATE_DEFAULT);
+
+        lv_obj_set_size(apps_button, button_size * 2, button_size);
+
+        auto* label = lv_label_create(apps_button);
+        lv_label_set_text(label, text);
+        lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
+        lv_obj_set_style_text_color(label, lv_color_black(), LV_STATE_DEFAULT);
+        lv_obj_set_style_text_font(label, uiScale == hal::UiScale::Smallest ? &lv_font_montserrat_14 : &lv_font_montserrat_18, LV_STATE_DEFAULT);
+
+        lv_obj_add_event_cb(apps_button, onAppPressed, LV_EVENT_SHORT_CLICKED, (void*)appId);
+
+        return apps_button;
+    }
+
     static bool shouldShowPowerButton() {
         bool show_power_button = false;
         hal::findDevices<hal::power::PowerDevice>(hal::Device::Type::Power, [&show_power_button](const auto& device) {
@@ -117,7 +148,7 @@ public:
             lv_obj_set_style_pad_all(buttons_wrapper, 0, LV_STATE_DEFAULT);
         }
 
-        const auto* display = lv_obj_get_display(parent);
+        auto* display = (lv_display_t*)lv_obj_get_display(parent);
         const auto horizontal_px = lv_display_get_horizontal_resolution(display);
         const auto vertical_px = lv_display_get_vertical_resolution(display);
         const bool is_landscape_display = horizontal_px >= vertical_px;
@@ -137,13 +168,20 @@ public:
         }
 
         const auto paths = app.getPaths();
-        const auto apps_icon_path = lvgl::PATH_PREFIX + paths->getAssetsPath("icon_apps.png");
-        const auto files_icon_path = lvgl::PATH_PREFIX + paths->getAssetsPath("icon_files.png");
-        const auto settings_icon_path = lvgl::PATH_PREFIX + paths->getAssetsPath("icon_settings.png");
+        const bool use_text_buttons = lv_display_get_color_format(display) == LV_COLOR_FORMAT_L8;
+        if (use_text_buttons) {
+            createTextAppButton(buttons_wrapper, ui_scale, "Apps", "AppList", margin, is_landscape_display);
+            createTextAppButton(buttons_wrapper, ui_scale, "Files", "Files", margin, is_landscape_display);
+            createTextAppButton(buttons_wrapper, ui_scale, "Settings", "Settings", margin, is_landscape_display);
+        } else {
+            const auto apps_icon_path = lvgl::PATH_PREFIX + paths->getAssetsPath("icon_apps.png");
+            const auto files_icon_path = lvgl::PATH_PREFIX + paths->getAssetsPath("icon_files.png");
+            const auto settings_icon_path = lvgl::PATH_PREFIX + paths->getAssetsPath("icon_settings.png");
 
-        createAppButton(buttons_wrapper, ui_scale, apps_icon_path.c_str(), "AppList", margin, is_landscape_display);
-        createAppButton(buttons_wrapper, ui_scale, files_icon_path.c_str(), "Files", margin, is_landscape_display);
-        createAppButton(buttons_wrapper, ui_scale, settings_icon_path.c_str(), "Settings", margin, is_landscape_display);
+            createAppButton(buttons_wrapper, ui_scale, apps_icon_path.c_str(), "AppList", margin, is_landscape_display);
+            createAppButton(buttons_wrapper, ui_scale, files_icon_path.c_str(), "Files", margin, is_landscape_display);
+            createAppButton(buttons_wrapper, ui_scale, settings_icon_path.c_str(), "Settings", margin, is_landscape_display);
+        }
 
         if (shouldShowPowerButton()) {
             auto* power_button = lv_btn_create(parent);
