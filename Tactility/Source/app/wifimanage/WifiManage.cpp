@@ -98,7 +98,11 @@ void WifiManage::onWifiEvent(service::wifi::WifiEvent event) {
 
 void WifiManage::onShow(AppContext& app, lv_obj_t* parent) {
     wifiSubscription = service::wifi::getPubsub()->subscribe([this](auto event) {
-        onWifiEvent(event);
+        // Wifi service events can arrive from non-UI threads (e.g. wifi/esp_event task).
+        // Always handle them on the main dispatcher so LVGL updates don't contend with other threads.
+        getMainDispatcher().dispatch([this, event] {
+            onWifiEvent(event);
+        });
     });
 
     // State update (it has its own locking)
