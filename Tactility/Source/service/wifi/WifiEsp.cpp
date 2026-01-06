@@ -35,6 +35,7 @@ constexpr auto AUTO_SCAN_INTERVAL = 10000; // ms
 // Forward declarations
 class Wifi;
 static void scan_list_free_safely(std::shared_ptr<Wifi> wifi);
+static void publish_event(std::shared_ptr<Wifi> wifi, WifiEvent event);
 // Methods for main thread dispatcher
 static void dispatchAutoConnect(std::shared_ptr<Wifi> wifi);
 static void dispatchEnable(std::shared_ptr<Wifi> wifi);
