@@ -60,16 +60,25 @@ void WifiManage::unlock() {
 }
 
 void WifiManage::requestViewUpdate() {
+    bool view_enabled;
     lock();
-    if (isViewEnabled) {
-        if (lvgl::lock(1000)) {
-            view.update();
-            lvgl::unlock();
-        } else {
-            TT_LOG_E(TAG, LOG_MESSAGE_MUTEX_LOCK_FAILED_FMT, "LVGL");
-        }
-    }
+    view_enabled = isViewEnabled;
     unlock();
+
+    if (!view_enabled) {
+        return;
+    }
+
+    if (lvgl::lock(0)) {
+        lock();
+        if (isViewEnabled) {
+            view.update();
+        }
+        unlock();
+        lvgl::unlock();
+    } else {
+        TT_LOG_E(TAG, LOG_MESSAGE_MUTEX_LOCK_FAILED_FMT, "LVGL");
+    }
 }
 
 void WifiManage::onWifiEvent(service::wifi::WifiEvent event) {
@@ -110,12 +119,17 @@ void WifiManage::onShow(AppContext& app, lv_obj_t* parent) {
     state.updateApRecords();
 
     // View update
-    lock();
-    isViewEnabled = true;
-    state.setConnectSsid("Connected"); // TODO update with proper SSID
-    view.init(app, parent);
-    view.update();
-    unlock();
+    if (lvgl::lock(0)) {
+        lock();
+        isViewEnabled = true;
+        state.setConnectSsid("Connected"); // TODO update with proper SSID
+        view.init(app, parent);
+        view.update();
+        unlock();
+        lvgl::unlock();
+    } else {
+        TT_LOG_E(TAG, LOG_MESSAGE_MUTEX_LOCK_FAILED_FMT, "LVGL");
+    }
 
     service::wifi::RadioState radio_state = service::wifi::getRadioState();
     bool can_scan = radio_state == service::wifi::RadioState::On ||
