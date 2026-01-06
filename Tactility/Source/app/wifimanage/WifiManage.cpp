@@ -6,6 +6,7 @@
 #include <Tactility/app/wificonnect/WifiConnect.h>
 #include <Tactility/lvgl/LvglSync.h>
 #include <Tactility/service/loader/Loader.h>
+#include <Tactility/Tactility.h>
 
 namespace tt::app::wifimanage {
 
@@ -97,9 +98,7 @@ void WifiManage::onWifiEvent(service::wifi::WifiEvent event) {
 }
 
 void WifiManage::onShow(AppContext& app, lv_obj_t* parent) {
-    wifiSubscription = service::wifi::getPubsub()->subscribe([this](auto event) {
-        // Wifi service events can arrive from non-UI threads (e.g. wifi/esp_event task).
-        // Always handle them on the main dispatcher so LVGL updates don't contend with other threads.
+    wifiSubscription = service::wifi::getPubsub()->subscribe([this](service::wifi::WifiEvent event) {
         getMainDispatcher().dispatch([this, event] {
             onWifiEvent(event);
         });
