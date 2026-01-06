@@ -92,6 +92,9 @@ static void importWifiApSettingsFromDir(const std::string& path) {
             case file::TT_DT_REG:
             default: {
                 std::string name = entry->d_name;
+                if (!name.empty() && name.front() == '.') {
+                    return -1;
+                }
                 if (name.ends_with(".ap.properties")) {
                     return 0;
                 } else {
