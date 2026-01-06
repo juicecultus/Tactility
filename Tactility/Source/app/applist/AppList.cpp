@@ -1,4 +1,6 @@
 #include <Tactility/app/AppRegistration.h>
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/service/loader/Loader.h>
 #include <Tactility/lvgl/Toolbar.h>
 
@@ -19,22 +21,22 @@ class AppListApp final : public App {
     static void createAppWidget(const std::shared_ptr<AppManifest>& manifest, lv_obj_t* list) {
         const void* icon = !manifest->appIcon.empty() ? manifest->appIcon.c_str() : TT_ASSETS_APP_ICON_FALLBACK;
         lv_obj_t* btn = lv_list_add_button(list, icon, manifest->appName.c_str());
+        lvgl::obj_set_style_button_visible(btn);
         lv_obj_add_event_cb(btn, &onAppPressed, LV_EVENT_SHORT_CLICKED, manifest.get());
     }
 
 public:
 
     void onShow(TT_UNUSED AppContext& app, lv_obj_t* parent) override {
-        auto* toolbar = lvgl::toolbar_create(parent, app);
-        lv_obj_align(toolbar, LV_ALIGN_TOP_MID, 0, 0);
+        lv_obj_set_flex_flow(parent, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_row(parent, 0, LV_STATE_DEFAULT);
 
-        lv_obj_t* list = lv_list_create(parent);
+        lvgl::toolbar_create(parent, app);
+
+        auto* list = lv_list_create(parent);
+        lvgl::obj_set_style_list_visible(list);
         lv_obj_set_width(list, LV_PCT(100));
-        lv_obj_align_to(list, toolbar, LV_ALIGN_OUT_BOTTOM_MID, 0, 0);
-
-        auto toolbar_height = lv_obj_get_height(toolbar);
-        auto parent_content_height = lv_obj_get_content_height(parent);
-        lv_obj_set_height(list, parent_content_height - toolbar_height);
+        lv_obj_set_flex_grow(list, 1);
 
         auto manifests = getAppManifests();
         std::ranges::sort(manifests, SortAppManifestByName);

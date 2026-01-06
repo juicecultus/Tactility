@@ -1,12 +1,12 @@
 #include <Tactility/network/HttpdReq.h>
 
 #include <Tactility/app/wifimanage/View.h>
-
-#include <Tactility/Tactility.h>
+#include <Tactility/app/wifimanage/WifiManage.h>
 #include <Tactility/app/wifimanage/WifiManagePrivate.h>
-
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
+#include <Tactility/Tactility.h>
 
 #include <Tactility/Log.h>
 #include <Tactility/service/wifi/Wifi.h>
@@ -16,6 +16,7 @@
 #include <set>
 #include <Tactility/service/wifi/WifiSettings.h>
 
+#include <memory>
 #include <Tactility/CoreDefines.h>
 
 namespace tt::app::wifimanage {
@@ -40,7 +41,7 @@ static void onEnableSwitchChanged(lv_event_t* event) {
     auto* enable_switch = static_cast<lv_obj_t*>(lv_event_get_target(event));
     bool is_on = lv_obj_has_state(enable_switch, LV_STATE_CHECKED);
 
-    auto wifi = std::static_pointer_cast<WifiManage>(getCurrentApp());
+    auto wifi = std::static_pointer_cast<tt::app::wifimanage::WifiManage>(getCurrentApp());
     auto bindings = wifi->getBindings();
 
     bindings.onWifiToggled(is_on);
@@ -112,12 +113,14 @@ void View::showDetails(lv_event_t* event) {
 void View::createSsidListItem(const service::wifi::ApRecord& record, bool isConnecting, size_t index) {
     if (isConnecting) {
         auto* button = lv_list_add_button(networks_list, LV_SYMBOL_WIFI, record.ssid.c_str());
+        lvgl::obj_set_style_button_visible(button);
         lv_obj_add_event_cb(button, showDetails, LV_EVENT_SHORT_CLICKED, this);
     } else {
         const std::string auth_info = (record.auth_mode == WIFI_AUTH_OPEN) ? "(open) " : " ";
         const auto percentage = mapRssiToPercentage(record.rssi);
         const auto label = std::format("{} {}{}%", record.ssid, auth_info, percentage);
         auto* button = lv_list_add_button(networks_list, nullptr, label.c_str());
+        lvgl::obj_set_style_button_visible(button);
         lv_obj_set_user_data(button, reinterpret_cast<void*>(index));
         if (service::wifi::settings::contains(record.ssid)) {
             lv_obj_add_event_cb(button, showDetails, LV_EVENT_SHORT_CLICKED, this);
@@ -159,10 +162,12 @@ void View::updateNetworkList() {
     lv_obj_set_style_border_width(enable_on_boot_wrapper, 0, LV_STATE_DEFAULT);
 
     auto* enable_label = lv_label_create(enable_on_boot_wrapper);
+    lvgl::obj_set_style_text_visible(enable_label);
     lv_label_set_text(enable_label, "Enable on boot");
     lv_obj_align(enable_label, LV_ALIGN_LEFT_MID, 0, 0);
 
     enable_on_boot_switch = lv_switch_create(enable_on_boot_wrapper);
+    lvgl::obj_set_style_switch_visible(enable_on_boot_switch);
     lv_obj_align(enable_on_boot_switch, LV_ALIGN_RIGHT_MID, 0, 0);
     lv_obj_add_event_cb(enable_on_boot_switch, onEnableOnBootSwitchChanged, LV_EVENT_VALUE_CHANGED, bindings);
     lv_obj_add_event_cb(enable_on_boot_wrapper, onEnableOnBootParentClicked, LV_EVENT_SHORT_CLICKED, enable_on_boot_switch);
@@ -196,15 +201,17 @@ void View::updateNetworkList() {
                 for (int i = 0; i < ap_records.size(); ++i) {
                     auto& record = ap_records[i];
                     if (record.ssid == connection_target) {
-                        lv_list_add_text(networks_list, "Connected");
+                        auto* list_text = lv_list_add_text(networks_list, "Connected");
+                        lvgl::obj_set_style_text_visible(list_text);
                         createSsidListItem(record, false, i);
                         added_connected = true;
                         break;
                     }
                 }
             }
-
-            lv_list_add_text(networks_list, "Other networks");
+            
+            auto* other_networks_text = lv_list_add_text(networks_list, "Other networks");
+            lvgl::obj_set_style_text_visible(other_networks_text);
             std::set<std::string> used_ssids;
             if (!ap_records.empty()) {
                 for (int i = 0; i < ap_records.size(); ++i) {
@@ -228,13 +235,16 @@ void View::updateNetworkList() {
             } else {
                 lv_obj_clear_flag(networks_list, LV_OBJ_FLAG_HIDDEN);
                 lv_obj_t* label = lv_label_create(networks_list);
+                lvgl::obj_set_style_text_visible(label);
                 lv_label_set_text(label, "No networks found.");
             }
 
             connect_to_hidden = lv_button_create(networks_list);
+            lvgl::obj_set_style_button_visible(connect_to_hidden);
             lv_obj_set_width(connect_to_hidden, LV_PCT(100));
             lv_obj_set_style_margin_ver(connect_to_hidden, 4, LV_STATE_DEFAULT);
             auto* connect_to_hidden_label = lv_label_create(connect_to_hidden);
+            lvgl::obj_set_style_text_visible(connect_to_hidden_label);
             lv_label_set_text(connect_to_hidden_label, "Connect to hidden SSID");
             lv_obj_add_event_cb(connect_to_hidden, onConnectToHiddenClicked, LV_EVENT_SHORT_CLICKED, bindings);
             break;
@@ -309,11 +319,21 @@ void View::init(const AppContext& app, lv_obj_t* parent) {
     scanning_spinner = lvgl::toolbar_add_spinner_action(toolbar);
 
     enable_switch = lvgl::toolbar_add_switch_action(toolbar);
+    lvgl::obj_set_style_switch_visible(enable_switch);
     lv_obj_add_event_cb(enable_switch, onEnableSwitchChanged, LV_EVENT_VALUE_CHANGED, bindings);
 
      // Networks
 
-    networks_list = lv_list_create(parent);
+    auto* main_wrapper = lv_obj_create(parent);
+    lv_obj_set_flex_flow(main_wrapper, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_width(main_wrapper, LV_PCT(100));
+    lv_obj_set_flex_grow(main_wrapper, 1);
+    lv_obj_set_style_pad_all(main_wrapper, 8, LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(main_wrapper, 0, LV_STATE_DEFAULT);
+    lvgl::obj_set_style_bg_invisible(main_wrapper);
+
+    networks_list = lv_list_create(main_wrapper);
+    lvgl::obj_set_style_list_visible(networks_list);
     lv_obj_set_flex_grow(networks_list, 1);
     lv_obj_set_width(networks_list, LV_PCT(100));
 }

@@ -3,6 +3,8 @@
 #include <Tactility/app/apphubdetails/AppHubDetailsApp.h>
 #include <Tactility/file/File.h>
 #include <Tactility/lvgl/LvglSync.h>
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Spinner.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/network/Http.h>
@@ -72,6 +74,7 @@ class AppHubApp final : public App {
 
     static void createAppWidget(const std::shared_ptr<AppManifest>& manifest, lv_obj_t* list) {
         lv_obj_t* btn = lv_list_add_button(list, nullptr, manifest->appName.c_str());
+        lvgl::obj_set_style_button_visible(btn);
         lv_obj_add_event_cb(btn, &onAppPressed, LV_EVENT_SHORT_CLICKED, manifest.get());
     }
 
@@ -79,6 +82,7 @@ class AppHubApp final : public App {
         lv_obj_clean(contentWrapper);
 
         auto* label = lv_label_create(contentWrapper);
+        lvgl::obj_set_style_text_visible(label);
         lv_label_set_text(label, message);
         lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
 
@@ -102,6 +106,7 @@ class AppHubApp final : public App {
             });
 
             auto* list = lv_list_create(contentWrapper);
+            lvgl::obj_set_style_list_visible(list);
             lv_obj_set_style_pad_all(list, 0, LV_STATE_DEFAULT);
             lv_obj_set_size(list, LV_PCT(100), LV_SIZE_CONTENT);
             for (int i = 0; i < entries.size(); i++) {
@@ -109,6 +114,7 @@ class AppHubApp final : public App {
                 TT_LOG_I(TAG, "Adding %s", entry.appName.c_str());
                 const char* icon = findAppManifestById(entry.appId) != nullptr ? LV_SYMBOL_OK : nullptr;
                 auto* entry_button = lv_list_add_button(list, icon, entry.appName.c_str());
+                lvgl::obj_set_style_button_visible(entry_button);
                 auto int_as_voidptr = reinterpret_cast<void*>(i);
                 lv_obj_set_user_data(entry_button, int_as_voidptr);
                 lv_obj_add_event_cb(entry_button, onAppPressed, LV_EVENT_SHORT_CLICKED, this);
@@ -167,8 +173,10 @@ public:
         contentWrapper = lv_obj_create(parent);
         lv_obj_set_width(contentWrapper, LV_PCT(100));
         lv_obj_set_flex_grow(contentWrapper, 1);
-        lv_obj_set_style_pad_all(contentWrapper, 0, LV_STATE_DEFAULT);
-        lv_obj_set_style_pad_ver(contentWrapper, 0, LV_STATE_DEFAULT);
+        lv_obj_set_flex_flow(contentWrapper, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_all(contentWrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(contentWrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(contentWrapper);
 
         refresh();
     }

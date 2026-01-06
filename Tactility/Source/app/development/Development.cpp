@@ -112,6 +112,7 @@ public:
         lv_obj_set_flex_grow(content_wrapper, 1);
         lv_obj_set_flex_flow(content_wrapper, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_border_width(content_wrapper, 0, LV_STATE_DEFAULT);
+        lv_obj_set_style_pad_all(content_wrapper, 8, LV_STATE_DEFAULT);
         lvgl::obj_set_style_bg_invisible(content_wrapper);
 
         // Enable on boot
@@ -123,10 +124,12 @@ public:
         lv_obj_set_style_pad_all(enable_wrapper, 0, LV_STATE_DEFAULT);
 
         lv_obj_t* enable_label = lv_label_create(enable_wrapper);
+        lvgl::obj_set_style_text_visible(enable_label);
         lv_label_set_text(enable_label, "Enable on boot");
         lv_obj_align(enable_label, LV_ALIGN_LEFT_MID, 0, 0);
 
         enableOnBootSwitch = lv_switch_create(enable_wrapper);
+        lvgl::obj_set_style_switch_visible(enableOnBootSwitch);
         lv_obj_add_event_cb(enableOnBootSwitch, onEnableOnBootSwitchChanged, LV_EVENT_VALUE_CHANGED, this);
         lv_obj_align(enableOnBootSwitch, LV_ALIGN_RIGHT_MID, 0, 0);
         if (service::development::shouldEnableOnBoot()) {
@@ -138,14 +141,16 @@ public:
         // Status
 
         statusLabel = lv_label_create(content_wrapper);
+        lvgl::obj_set_style_text_visible(statusLabel);
 
         // Warning
 
         auto warning_label = lv_label_create(content_wrapper);
+        lvgl::obj_set_style_text_visible(warning_label);
         lv_label_set_text(warning_label, "This feature is experimental and uses an unsecured http connection.");
         lv_obj_set_width(warning_label, LV_PCT(100));
         lv_label_set_long_mode(warning_label, LV_LABEL_LONG_WRAP);
-        lv_obj_set_style_text_color(warning_label, lv_color_make(0xff, 0xff, 00), LV_STATE_DEFAULT);
+        lv_obj_set_style_text_color(warning_label, lv_color_make(0xCC, 0x88, 0x00), LV_STATE_DEFAULT);
 
         updateViewState();
 

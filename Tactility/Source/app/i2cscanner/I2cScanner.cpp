@@ -6,6 +6,7 @@
 #include <Tactility/hal/i2c/I2cDevice.h>
 #include <Tactility/lvgl/LvglSync.h>
 #include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/service/loader/Loader.h>
 
@@ -104,6 +105,9 @@ void I2cScannerApp::onShow(AppContext& app, lv_obj_t* parent) {
     lv_obj_set_flex_flow(main_wrapper, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_width(main_wrapper, LV_PCT(100));
     lv_obj_set_flex_grow(main_wrapper, 1);
+    lv_obj_set_style_pad_all(main_wrapper, 8, LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(main_wrapper, 0, LV_STATE_DEFAULT);
+    lvgl::obj_set_style_bg_invisible(main_wrapper);
 
     auto* wrapper = lv_obj_create(main_wrapper);
     lv_obj_set_width(wrapper, LV_PCT(100));
@@ -112,10 +116,12 @@ void I2cScannerApp::onShow(AppContext& app, lv_obj_t* parent) {
     lv_obj_set_style_border_width(wrapper, 0, 0);
 
     auto* scan_button = lv_button_create(wrapper);
+    lvgl::obj_set_style_button_visible(scan_button);
     lv_obj_set_width(scan_button, LV_PCT(48));
     lv_obj_align(scan_button, LV_ALIGN_TOP_LEFT, 0, 1); // Shift 1 pixel to align with selection box
     lv_obj_add_event_cb(scan_button, onPressScanCallback, LV_EVENT_SHORT_CLICKED, this);
     auto* scan_button_label = lv_label_create(scan_button);
+    lvgl::obj_set_style_text_visible(scan_button_label);
     lv_obj_align(scan_button_label, LV_ALIGN_CENTER, 0, 0);
     lv_label_set_text(scan_button_label, START_SCAN_TEXT);
     scanButtonLabelWidget = scan_button_label;
@@ -125,14 +131,18 @@ void I2cScannerApp::onShow(AppContext& app, lv_obj_t* parent) {
     lv_dropdown_set_options(port_dropdown, dropdown_items.c_str());
     lv_obj_set_width(port_dropdown, LV_PCT(48));
     lv_obj_align(port_dropdown, LV_ALIGN_TOP_RIGHT, 0, 0);
+    lv_obj_set_style_bg_color(port_dropdown, lv_color_background(), LV_PART_MAIN);
+    lv_obj_set_style_text_color(port_dropdown, lv_color_foreground(), LV_PART_MAIN);
     lv_obj_set_style_border_color(port_dropdown, lv_color_foreground(), LV_PART_MAIN);
     lv_obj_set_style_border_width(port_dropdown, 1, LV_PART_MAIN);
+    lvgl::obj_set_style_list_visible(lv_dropdown_get_list(port_dropdown));
     lv_obj_add_event_cb(port_dropdown, onSelectBusCallback, LV_EVENT_VALUE_CHANGED, this);
     auto selected_bus = getLastBusIndex();
     lv_dropdown_set_selected(port_dropdown, selected_bus);
     portDropdownWidget = port_dropdown;
 
     auto* scan_list = lv_list_create(main_wrapper);
+    lvgl::obj_set_style_list_visible(scan_list);
     lv_obj_set_style_margin_top(scan_list, 8, 0);
     lv_obj_set_width(scan_list, LV_PCT(100));
     lv_obj_set_height(scan_list, LV_SIZE_CONTENT);
@@ -364,13 +374,16 @@ void I2cScannerApp::updateViews() {
                     std::string device_name;
                     if (findDeviceName(devices, port, address, device_name)) {
                         auto text = std::format("{} - {}", address_text, device_name);
-                        lv_list_add_text(scanListWidget, text.c_str());
+                        auto* list_text = lv_list_add_text(scanListWidget, text.c_str());
+                        lvgl::obj_set_style_text_visible(list_text);
                     } else {
-                        lv_list_add_text(scanListWidget, address_text.c_str());
+                        auto* list_text = lv_list_add_text(scanListWidget, address_text.c_str());
+                        lvgl::obj_set_style_text_visible(list_text);
                     }
                 }
             } else {
-                lv_list_add_text(scanListWidget, "No devices found");
+                auto* list_text = lv_list_add_text(scanListWidget, "No devices found");
+                lvgl::obj_set_style_text_visible(list_text);
             }
         } else {
             lv_obj_add_flag(scanListWidget, LV_OBJ_FLAG_HIDDEN);

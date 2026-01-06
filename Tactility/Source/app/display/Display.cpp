@@ -4,6 +4,7 @@
 #include <Tactility/Assets.h>
 #include <Tactility/hal/display/DisplayDevice.h>
 #include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 
 #include <lvgl.h>
@@ -109,6 +110,9 @@ public:
         lv_obj_set_flex_flow(main_wrapper, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_width(main_wrapper, LV_PCT(100));
         lv_obj_set_flex_grow(main_wrapper, 1);
+        lv_obj_set_style_pad_all(main_wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(main_wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(main_wrapper);
 
         // Backlight slider
 
@@ -122,10 +126,19 @@ public:
             }
 
             auto* brightness_label = lv_label_create(brightness_wrapper);
+            lvgl::obj_set_style_text_visible(brightness_label);
             lv_label_set_text(brightness_label, "Brightness");
             lv_obj_align(brightness_label, LV_ALIGN_LEFT_MID, 0, 0);
 
             auto* brightness_slider = lv_slider_create(brightness_wrapper);
+            lv_obj_set_style_bg_color(brightness_slider, ::lv_color_background_darkest(), LV_PART_MAIN);
+            lv_obj_set_style_bg_opa(brightness_slider, LV_OPA_COVER, LV_PART_MAIN);
+            lv_obj_set_style_border_width(brightness_slider, 1, LV_PART_MAIN);
+            lv_obj_set_style_border_color(brightness_slider, ::lv_color_foreground(), LV_PART_MAIN);
+            lv_obj_set_style_bg_color(brightness_slider, ::lv_color_foreground(), LV_PART_INDICATOR);
+            lv_obj_set_style_bg_opa(brightness_slider, LV_OPA_COVER, LV_PART_INDICATOR);
+            lv_obj_set_style_bg_color(brightness_slider, ::lv_color_foreground(), LV_PART_KNOB);
+            lv_obj_set_style_bg_opa(brightness_slider, LV_OPA_COVER, LV_PART_KNOB);
             lv_obj_set_width(brightness_slider, LV_PCT(50));
             lv_obj_align(brightness_slider, LV_ALIGN_RIGHT_MID, 0, 0);
             lv_slider_set_range(brightness_slider, 0, 255);
@@ -146,11 +159,20 @@ public:
             }
 
             auto* gamma_label = lv_label_create(gamma_wrapper);
-            lv_label_set_text(gamma_label, "Gamma");
+            lvgl::obj_set_style_text_visible(gamma_label);
+            lv_label_set_text(gamma_label, "Gamma curve");
             lv_obj_align(gamma_label, LV_ALIGN_LEFT_MID, 0, 0);
             lv_obj_set_y(gamma_label, 0);
 
             auto* gamma_slider = lv_slider_create(gamma_wrapper);
+            lv_obj_set_style_bg_color(gamma_slider, ::lv_color_background_darkest(), LV_PART_MAIN);
+            lv_obj_set_style_bg_opa(gamma_slider, LV_OPA_COVER, LV_PART_MAIN);
+            lv_obj_set_style_border_width(gamma_slider, 1, LV_PART_MAIN);
+            lv_obj_set_style_border_color(gamma_slider, ::lv_color_foreground(), LV_PART_MAIN);
+            lv_obj_set_style_bg_color(gamma_slider, ::lv_color_foreground(), LV_PART_INDICATOR);
+            lv_obj_set_style_bg_opa(gamma_slider, LV_OPA_COVER, LV_PART_INDICATOR);
+            lv_obj_set_style_bg_color(gamma_slider, ::lv_color_foreground(), LV_PART_KNOB);
+            lv_obj_set_style_bg_opa(gamma_slider, LV_OPA_COVER, LV_PART_KNOB);
             lv_obj_set_width(gamma_slider, LV_PCT(50));
             lv_obj_align(gamma_slider, LV_ALIGN_RIGHT_MID, 0, 0);
             lv_slider_set_range(gamma_slider, 0, hal_display->getGammaCurveCount());
@@ -175,6 +197,11 @@ public:
         // Note: order correlates with settings::display::Orientation item order
         lv_dropdown_set_options(orientation_dropdown, "Landscape\nPortrait Right\nLandscape Flipped\nPortrait Left");
         lv_obj_align(orientation_dropdown, LV_ALIGN_RIGHT_MID, 0, 0);
+        lv_obj_set_style_bg_color(orientation_dropdown, lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(orientation_dropdown, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_color(orientation_dropdown, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_width(orientation_dropdown, 1, LV_PART_MAIN);
+        lvgl::obj_set_style_list_visible(lv_dropdown_get_list(orientation_dropdown));
         lv_obj_set_style_border_color(orientation_dropdown, lv_color_foreground(), LV_PART_MAIN);
         lv_obj_set_style_border_width(orientation_dropdown, 1, LV_PART_MAIN);
         lv_obj_add_event_cb(orientation_dropdown, onOrientationSet, LV_EVENT_VALUE_CHANGED, this);
@@ -212,7 +239,11 @@ public:
             timeoutDropdown = lv_dropdown_create(timeout_select_wrapper);
             lv_dropdown_set_options(timeoutDropdown, "15 seconds\n30 seconds\n1 minute\n2 minutes\n5 minutes\nNever");
             lv_obj_align(timeoutDropdown, LV_ALIGN_RIGHT_MID, 0, 0);
+            lv_obj_set_style_bg_color(timeoutDropdown, lv_color_background(), LV_PART_MAIN);
+            lv_obj_set_style_text_color(timeoutDropdown, lv_color_foreground(), LV_PART_MAIN);
             lv_obj_set_style_border_color(timeoutDropdown, lv_color_foreground(), LV_PART_MAIN);
+            lv_obj_set_style_border_width(timeoutDropdown, 1, LV_PART_MAIN);
+            lvgl::obj_set_style_list_visible(lv_dropdown_get_list(timeoutDropdown));
             lv_obj_set_style_border_width(timeoutDropdown, 1, LV_PART_MAIN);
             lv_obj_add_event_cb(timeoutDropdown, onTimeoutChanged, LV_EVENT_VALUE_CHANGED, this);
             // Initialize dropdown selection from settings

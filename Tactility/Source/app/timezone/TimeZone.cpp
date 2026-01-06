@@ -2,6 +2,8 @@
 #include <Tactility/app/AppManifest.h>
 #include <Tactility/app/AppPaths.h>
 #include <Tactility/app/timezone/TimeZone.h>
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Lvgl.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/lvgl/LvglSync.h>
@@ -110,6 +112,7 @@ class TimeZoneApp final : public App {
 
     static void createListItem(lv_obj_t* list, const std::string& title, size_t index) {
         auto* btn = lv_list_add_button(list, nullptr, title.c_str());
+        lvgl::obj_set_style_button_visible(btn);
         lv_obj_add_event_cb(btn, &onListItemSelectedCallback, LV_EVENT_SHORT_CLICKED, (void*)index);
     }
 
@@ -197,6 +200,7 @@ public:
         lv_obj_set_style_border_width(search_wrapper, 0, 0);
 
         auto* icon = lv_image_create(search_wrapper);
+        lvgl::obj_set_style_bg_invisible(search_wrapper);
         lv_obj_set_style_margin_left(icon, 8, 0);
         lv_obj_set_style_image_recolor_opa(icon, 255, 0);
         lv_obj_set_style_image_recolor(icon, lv_theme_get_color_primary(parent), 0);
@@ -206,6 +210,10 @@ public:
         lv_obj_set_style_image_recolor(icon, lv_theme_get_color_primary(parent), 0);
 
         auto* textarea = lv_textarea_create(search_wrapper);
+        lvgl::obj_set_style_text_visible(textarea);
+        lv_obj_set_style_bg_color(textarea, lv_color_background_darkest(), LV_STATE_DEFAULT);
+        lv_obj_set_style_border_color(textarea, lv_color_foreground(), LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(textarea, 1, LV_STATE_DEFAULT);
         lv_textarea_set_placeholder_text(textarea, "e.g. Europe/Amsterdam");
         lv_textarea_set_one_line(textarea, true);
         lv_obj_add_event_cb(textarea, onTextareaValueChangedCallback, LV_EVENT_VALUE_CHANGED, this);
@@ -213,6 +221,7 @@ public:
         lv_obj_set_flex_grow(textarea, 1);
 
         auto* list = lv_list_create(parent);
+        lvgl::obj_set_style_list_visible(list);
         lv_obj_set_width(list, LV_PCT(100));
         lv_obj_set_flex_grow(list, 1);
         lv_obj_set_style_border_width(list, 0, 0);

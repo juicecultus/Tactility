@@ -1,5 +1,7 @@
 #include <Tactility/app/selectiondialog/SelectionDialog.h>
 
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/service/loader/Loader.h>
 #include <Tactility/StringUtils.h>
@@ -63,6 +65,7 @@ class SelectionDialogApp final : public App {
     static void createChoiceItem(void* parent, const std::string& title, size_t index) {
         auto* list = static_cast<lv_obj_t*>(parent);
         lv_obj_t* btn = lv_list_add_button(list, nullptr, title.c_str());
+        lvgl::obj_set_style_button_visible(btn);
         lv_obj_add_event_cb(btn, onListItemSelectedCallback, LV_EVENT_SHORT_CLICKED, (void*)index);
     }
 
@@ -75,7 +78,16 @@ public:
         std::string title = getTitleParameter(app.getParameters());
         lvgl::toolbar_create(parent, title);
 
-        auto* list = lv_list_create(parent);
+        auto* main_wrapper = lv_obj_create(parent);
+        lv_obj_set_width(main_wrapper, LV_PCT(100));
+        lv_obj_set_flex_grow(main_wrapper, 1);
+        lv_obj_set_flex_flow(main_wrapper, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_all(main_wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(main_wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(main_wrapper);
+
+        auto* list = lv_list_create(main_wrapper);
+        lvgl::obj_set_style_list_visible(list);
         lv_obj_set_width(list, LV_PCT(100));
         lv_obj_set_flex_grow(list, 1);
 

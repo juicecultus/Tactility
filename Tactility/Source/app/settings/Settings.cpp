@@ -1,4 +1,5 @@
 #include <Tactility/app/AppRegistration.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/service/loader/Loader.h>
 
@@ -20,6 +21,7 @@ static void createWidget(const std::shared_ptr<AppManifest>& manifest, void* par
     auto* list = (lv_obj_t*)parent;
     const void* icon = !manifest->appIcon.empty() ? manifest->appIcon.c_str() : TT_ASSETS_APP_ICON_FALLBACK;
     auto* btn = lv_list_add_button(list, icon, manifest->appName.c_str());
+    lvgl::obj_set_style_button_visible(btn);
     lv_obj_add_event_cb(btn, &onAppPressed, LV_EVENT_SHORT_CLICKED, (void*)manifest.get());
 }
 
@@ -32,6 +34,7 @@ class SettingsApp final : public App {
         lvgl::toolbar_create(parent, app);
 
         auto* list = lv_list_create(parent);
+        lvgl::obj_set_style_list_visible(list);
         lv_obj_set_width(list, LV_PCT(100));
         lv_obj_set_flex_grow(list, 1);
 

@@ -1,5 +1,6 @@
-#include "Tactility/lvgl/Style.h"
-#include "Tactility/lvgl/Toolbar.h"
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
+#include <Tactility/lvgl/Toolbar.h>
 
 #include <Tactility/Assets.h>
 #include <Tactility/hal/i2c/I2c.h>
@@ -35,6 +36,7 @@ static void show(lv_obj_t* parent, const hal::i2c::Configuration& configuration)
     lv_obj_set_style_margin_bottom(card, 16, 0);
     lv_obj_set_width(card, LV_PCT(100));
     auto* port_label = lv_label_create(card);
+    lvgl::obj_set_style_text_visible(port_label);
     const char* name = configuration.name.empty() ? "Unnamed" : configuration.name.c_str();
     lv_label_set_text_fmt(port_label, "%s (port %d)", name, configuration.port);
 
@@ -42,6 +44,7 @@ static void show(lv_obj_t* parent, const hal::i2c::Configuration& configuration)
 
     if (configuration.isMutable) {
         auto* state_switch = lv_switch_create(card);
+        lvgl::obj_set_style_switch_visible(state_switch);
         lv_obj_align(state_switch, LV_ALIGN_TOP_RIGHT, 0, 0);
 
         if (hal::i2c::isStarted(configuration.port)) {
@@ -53,12 +56,14 @@ static void show(lv_obj_t* parent, const hal::i2c::Configuration& configuration)
 
     // SDA label
     auto* sda_pin_label = lv_label_create(card);
+    lvgl::obj_set_style_text_visible(sda_pin_label);
     const char* sda_pullup_text = configuration.config.sda_pullup_en ? "yes" : "no";
     lv_label_set_text_fmt(sda_pin_label, "SDA: pin %d, pullup: %s", configuration.config.sda_io_num, sda_pullup_text );
     lv_obj_align_to(sda_pin_label, port_label, LV_ALIGN_OUT_BOTTOM_LEFT, 16, 8);
 
     // SCL label
     auto* scl_pin_label = lv_label_create(card);
+    lvgl::obj_set_style_text_visible(scl_pin_label);
     const char* scl_pullup_text = configuration.config.scl_pullup_en ? "yes" : "no";
     lv_label_set_text_fmt(scl_pin_label, "SCL: pin %d, pullup: %s", configuration.config.scl_io_num, scl_pullup_text);
     lv_obj_align_to(scl_pin_label, sda_pin_label, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 0);
@@ -66,6 +71,7 @@ static void show(lv_obj_t* parent, const hal::i2c::Configuration& configuration)
     // Frequency:
     if (configuration.config.mode == I2C_MODE_MASTER) {
         auto* frequency_label = lv_label_create(card);
+        lvgl::obj_set_style_text_visible(frequency_label);
         lv_label_set_text_fmt(frequency_label, "Frequency: %lu Hz", configuration.config.master.clk_speed);
         lv_obj_align_to(frequency_label, scl_pin_label, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 0);
     }
@@ -82,8 +88,8 @@ class I2cSettingsApp : public App {
         lv_obj_set_width(wrapper, LV_PCT(100));
         lv_obj_set_flex_grow(wrapper, 1);
         lv_obj_set_flex_flow(wrapper, LV_FLEX_FLOW_COLUMN);
-        lv_obj_set_style_pad_all(wrapper, LV_STATE_DEFAULT, 0);
-        lv_obj_set_style_pad_gap(wrapper, LV_STATE_DEFAULT, 0);
+        lv_obj_set_style_pad_all(wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(wrapper, 0, LV_STATE_DEFAULT);
         lvgl::obj_set_style_bg_invisible(wrapper);
 
         for (const auto& configuration: getConfiguration()->hardware->i2c) {

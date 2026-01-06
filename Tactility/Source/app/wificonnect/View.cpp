@@ -2,6 +2,8 @@
 
 #include <Tactility/app/wificonnect/View.h>
 #include <Tactility/app/wificonnect/WifiConnect.h>
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/lvgl/Spinner.h>
 #include <Tactility/service/wifi/WifiApSettings.h>
@@ -88,10 +90,12 @@ void View::createBottomButtons(lv_obj_t* parent) {
     lv_obj_set_style_border_width(button_container, 0, LV_STATE_DEFAULT);
 
     remember_switch = lv_switch_create(button_container);
+    lvgl::obj_set_style_switch_visible(remember_switch);
     lv_obj_add_state(remember_switch, LV_STATE_CHECKED);
     lv_obj_align(remember_switch, LV_ALIGN_LEFT_MID, 0, 0);
 
     auto* remember_label = lv_label_create(button_container);
+    lvgl::obj_set_style_text_visible(remember_label);
     lv_label_set_text(remember_label, "Remember");
     lv_obj_align(remember_label, LV_ALIGN_CENTER, 0, 0);
     lv_obj_align_to(remember_label, remember_switch, LV_ALIGN_OUT_RIGHT_MID, 4, 0);
@@ -101,7 +105,9 @@ void View::createBottomButtons(lv_obj_t* parent) {
     lv_obj_add_flag(connecting_spinner, LV_OBJ_FLAG_HIDDEN);
 
     connect_button = lv_btn_create(button_container);
+    lvgl::obj_set_style_button_visible(connect_button);
     auto* connect_label = lv_label_create(connect_button);
+    lvgl::obj_set_style_text_visible(connect_label);
     lv_label_set_text(connect_label, "Connect");
     lv_obj_align(connect_button, LV_ALIGN_RIGHT_MID, 0, 0);
     lv_obj_add_event_cb(connect_button, &onConnect, LV_EVENT_SHORT_CLICKED, nullptr);
@@ -118,6 +124,9 @@ void View::init(AppContext& app, lv_obj_t* parent) {
     lv_obj_set_width(wrapper, LV_PCT(100));
     lv_obj_set_flex_grow(wrapper, 1);
     lv_obj_set_flex_flow(wrapper, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_all(wrapper, 8, LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(wrapper, 0, LV_STATE_DEFAULT);
+    lvgl::obj_set_style_bg_invisible(wrapper);
 
     // SSID
 
@@ -137,9 +146,14 @@ void View::init(AppContext& app, lv_obj_t* parent) {
     lv_obj_set_style_pad_right(ssid_label_wrapper, 0, LV_STATE_DEFAULT);
 
     auto* ssid_label = lv_label_create(ssid_label_wrapper);
+    lvgl::obj_set_style_text_visible(ssid_label);
     lv_label_set_text(ssid_label, "Network:");
 
     ssid_textarea = lv_textarea_create(ssid_wrapper);
+    lv_obj_set_style_text_color(ssid_textarea, lv_color_foreground(), LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ssid_textarea, lv_color_background_darkest(), LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ssid_textarea, lv_color_foreground(), LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ssid_textarea, 1, LV_STATE_DEFAULT);
     lv_textarea_set_one_line(ssid_textarea, true);
     lv_obj_align(ssid_textarea, LV_ALIGN_RIGHT_MID, 0, 0);
     lv_obj_set_width(ssid_textarea, LV_PCT(50));
@@ -166,9 +180,14 @@ void View::init(AppContext& app, lv_obj_t* parent) {
     lv_obj_set_style_pad_right(password_label_wrapper, 0, LV_STATE_DEFAULT);
 
     auto* password_label = lv_label_create(password_label_wrapper);
+    lvgl::obj_set_style_text_visible(password_label);
     lv_label_set_text(password_label, "Password:");
 
     password_textarea = lv_textarea_create(password_wrapper);
+    lv_obj_set_style_text_color(password_textarea, lv_color_foreground(), LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(password_textarea, lv_color_background_darkest(), LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(password_textarea, lv_color_foreground(), LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(password_textarea, 1, LV_STATE_DEFAULT);
     lv_textarea_set_one_line(password_textarea, true);
     lv_textarea_set_password_mode(password_textarea, true);
     lv_obj_align(password_textarea, LV_ALIGN_RIGHT_MID, 0, 0);

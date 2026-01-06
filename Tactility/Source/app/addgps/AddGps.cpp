@@ -83,8 +83,8 @@ public:
         lv_obj_set_width(main_wrapper, LV_PCT(100));
         lv_obj_set_flex_grow(main_wrapper, 1);
         lv_obj_set_flex_flow(main_wrapper, LV_FLEX_FLOW_COLUMN);
-        lv_obj_set_style_pad_all(main_wrapper, 0, 0);
-        lv_obj_set_style_border_width(main_wrapper, 0, 0);
+        lv_obj_set_style_pad_all(main_wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(main_wrapper, 0, LV_STATE_DEFAULT);
         lvgl::obj_set_style_bg_invisible(main_wrapper);
 
         // region Uart
@@ -96,6 +96,11 @@ public:
         lvgl::obj_set_style_bg_invisible(uart_wrapper);
 
         uartDropdown = lv_dropdown_create(uart_wrapper);
+        lv_obj_set_style_bg_color(uartDropdown, lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(uartDropdown, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_color(uartDropdown, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_width(uartDropdown, 1, LV_PART_MAIN);
+        lvgl::obj_set_style_list_visible(lv_dropdown_get_list(uartDropdown));
 
         auto uart_names = hal::uart::getNames();
         uart_names.insert(uart_names.begin(), "");
@@ -107,6 +112,7 @@ public:
         lv_obj_set_style_border_width(uartDropdown, 1, LV_PART_MAIN);
 
         auto* uart_label = lv_label_create(uart_wrapper);
+        lvgl::obj_set_style_text_visible(uart_label);
         lv_obj_align(uart_label, LV_ALIGN_TOP_LEFT, 0, 10);
         lv_label_set_text(uart_label, "Bus");
 
@@ -119,6 +125,11 @@ public:
         lvgl::obj_set_style_bg_invisible(model_wrapper);
 
         modelDropdown = lv_dropdown_create(model_wrapper);
+        lv_obj_set_style_bg_color(modelDropdown, lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(modelDropdown, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_color(modelDropdown, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_width(modelDropdown, 1, LV_PART_MAIN);
+        lvgl::obj_set_style_list_visible(lv_dropdown_get_list(modelDropdown));
 
         auto model_names = hal::gps::getModels();
         auto model_options = string::join(model_names, "\n");
@@ -129,6 +140,7 @@ public:
         lv_obj_set_style_border_width(modelDropdown, 1, LV_PART_MAIN);
 
         auto* model_label = lv_label_create(model_wrapper);
+        lvgl::obj_set_style_text_visible(model_label);
         lv_obj_align(model_label, LV_ALIGN_TOP_LEFT, 0, 10);
         lv_label_set_text(model_label, "Model");
 
@@ -145,10 +157,16 @@ public:
         lv_dropdown_set_options(baudDropdown, baudRatesDropdownValues);
         lv_obj_align(baudDropdown, LV_ALIGN_TOP_RIGHT, 0, 0);
         lv_obj_set_width(baudDropdown, LV_PCT(50));
+        lv_obj_set_style_bg_color(baudDropdown, lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(baudDropdown, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_color(baudDropdown, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_width(baudDropdown, 1, LV_PART_MAIN);
+        lvgl::obj_set_style_list_visible(lv_dropdown_get_list(baudDropdown));
         lv_obj_set_style_border_color(baudDropdown, lv_color_foreground(), LV_PART_MAIN);
         lv_obj_set_style_border_width(baudDropdown, 1, LV_PART_MAIN);
 
         auto* baud_rate_label = lv_label_create(baud_wrapper);
+        lvgl::obj_set_style_text_visible(baud_rate_label);
         lv_obj_align(baud_rate_label, LV_ALIGN_TOP_LEFT, 0, 10);
         lv_label_set_text(baud_rate_label, "Baud");
 
@@ -163,9 +181,11 @@ public:
         lvgl::obj_set_style_bg_invisible(button_wrapper);
 
         auto* add_button = lv_button_create(button_wrapper);
+        lvgl::obj_set_style_button_visible(add_button);
         lv_obj_align(add_button, LV_ALIGN_TOP_MID, 0, 0);
         auto* add_label = lv_label_create(add_button);
-        lv_label_set_text(add_label, "Add");
+        lvgl::obj_set_style_text_visible(add_label);
+        lv_label_set_text(add_label, "Add GPS");
         lv_obj_add_event_cb(add_button, onAddGpsCallback, LV_EVENT_SHORT_CLICKED, this);
 
         // endregion

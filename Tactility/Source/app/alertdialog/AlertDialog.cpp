@@ -1,5 +1,7 @@
 #include "Tactility/app/alertdialog/AlertDialog.h"
 
+#include "Tactility/lvgl/Color.h"
+#include "Tactility/lvgl/Style.h"
 #include "Tactility/lvgl/Toolbar.h"
 #include "Tactility/service/loader/Loader.h"
 
@@ -85,7 +87,9 @@ class AlertDialogApp : public App {
 
     static void createButton(lv_obj_t* parent, const std::string& text, size_t index) {
         lv_obj_t* button = lv_button_create(parent);
+        lvgl::obj_set_style_button_visible(button);
         lv_obj_t* button_label = lv_label_create(button);
+        lvgl::obj_set_style_text_visible(button_label);
         lv_obj_align(button_label, LV_ALIGN_CENTER, 0, 0);
         lv_label_set_text(button_label, text.c_str());
         lv_obj_add_event_cb(button, onButtonClickedCallback, LV_EVENT_SHORT_CLICKED, (void*)index);
@@ -94,17 +98,28 @@ class AlertDialogApp : public App {
 public:
 
     void onShow(AppContext& app, lv_obj_t* parent) override {
+        lv_obj_set_flex_flow(parent, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_row(parent, 0, LV_STATE_DEFAULT);
+
         auto parameters = app.getParameters();
         tt_check(parameters != nullptr, "Parameters missing");
 
         std::string title = getTitleParameter(app.getParameters());
         lv_obj_t* toolbar = lvgl::toolbar_create(parent, title);
-        lv_obj_align(toolbar, LV_ALIGN_TOP_MID, 0, 0);
 
-        lv_obj_t* message_label = lv_label_create(parent);
-        lv_obj_align(message_label, LV_ALIGN_CENTER, 0, 0);
-        lv_obj_set_width(message_label, LV_PCT(80));
+        auto* main_wrapper = lv_obj_create(parent);
+        lv_obj_set_width(main_wrapper, LV_PCT(100));
+        lv_obj_set_flex_grow(main_wrapper, 1);
+        lv_obj_set_flex_flow(main_wrapper, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_all(main_wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(main_wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(main_wrapper);
+
+        lv_obj_t* message_label = lv_label_create(main_wrapper);
+        lvgl::obj_set_style_text_visible(message_label);
+        lv_obj_set_width(message_label, LV_PCT(100));
         lv_obj_set_style_text_align(message_label, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_align(message_label, LV_ALIGN_CENTER, 0, 0);
 
         std::string message;
         if (parameters->optString(PARAMETER_BUNDLE_KEY_MESSAGE, message)) {
@@ -112,13 +127,14 @@ public:
             lv_label_set_long_mode(message_label, LV_LABEL_LONG_WRAP);
         }
 
-        lv_obj_t* button_wrapper = lv_obj_create(parent);
+        lv_obj_t* button_wrapper = lv_obj_create(main_wrapper);
         lv_obj_set_flex_flow(button_wrapper, LV_FLEX_FLOW_ROW);
         lv_obj_set_size(button_wrapper, LV_PCT(100), LV_SIZE_CONTENT);
         lv_obj_set_style_pad_all(button_wrapper, 0, 0);
         lv_obj_set_flex_align(button_wrapper, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
         lv_obj_set_style_border_width(button_wrapper, 0, 0);
-        lv_obj_align(button_wrapper, LV_ALIGN_BOTTOM_MID, 0, -4);
+        lvgl::obj_set_style_bg_invisible(button_wrapper);
+        lv_obj_align(button_wrapper, LV_ALIGN_BOTTOM_MID, 0, 0);
 
         std::string items_concatenated;
         if (parameters->optString(PARAMETER_BUNDLE_KEY_BUTTON_LABELS, items_concatenated)) {

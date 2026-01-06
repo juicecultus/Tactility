@@ -4,6 +4,7 @@
 
 #include <Tactility/settings/KeyboardSettings.h>
 #include <Tactility/Assets.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/Toolbar.h>
 
@@ -105,17 +106,23 @@ public:
         lv_obj_set_flex_flow(main_wrapper, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_width(main_wrapper, LV_PCT(100));
         lv_obj_set_flex_grow(main_wrapper, 1);
+        lv_obj_set_style_pad_all(main_wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(main_wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(main_wrapper);
 
         // Keyboard backlight toggle
         auto* bl_wrapper = lv_obj_create(main_wrapper);
         lv_obj_set_size(bl_wrapper, LV_PCT(100), LV_SIZE_CONTENT);
         lv_obj_set_style_pad_all(bl_wrapper, 0, LV_STATE_DEFAULT);
         lv_obj_set_style_border_width(bl_wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(bl_wrapper);
 
         auto* bl_label = lv_label_create(bl_wrapper);
+        lvgl::obj_set_style_text_visible(bl_label);
         lv_label_set_text(bl_label, "Keyboard backlight");
         lv_obj_align(bl_label, LV_ALIGN_LEFT_MID, 0, 0);
         switchBacklight = lv_switch_create(bl_wrapper);
+        lvgl::obj_set_style_switch_visible(switchBacklight);
         if (kbSettings.backlightEnabled) lv_obj_add_state(switchBacklight, LV_STATE_CHECKED);
         lv_obj_align(switchBacklight, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_obj_add_event_cb(switchBacklight, onBacklightSwitch, LV_EVENT_VALUE_CHANGED, this);
@@ -127,9 +134,18 @@ public:
         lv_obj_set_style_border_width(br_wrapper, 0, LV_STATE_DEFAULT);
 
         auto* br_label = lv_label_create(br_wrapper);
+        lvgl::obj_set_style_text_visible(br_label);
         lv_label_set_text(br_label, "Brightness");
         lv_obj_align(br_label, LV_ALIGN_LEFT_MID, 0, 0);
         sliderBrightness = lv_slider_create(br_wrapper);
+        lv_obj_set_style_bg_color(sliderBrightness, ::lv_color_background_darkest(), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(sliderBrightness, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_set_style_border_width(sliderBrightness, 1, LV_PART_MAIN);
+        lv_obj_set_style_border_color(sliderBrightness, ::lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(sliderBrightness, ::lv_color_foreground(), LV_PART_INDICATOR);
+        lv_obj_set_style_bg_opa(sliderBrightness, LV_OPA_COVER, LV_PART_INDICATOR);
+        lv_obj_set_style_bg_color(sliderBrightness, ::lv_color_foreground(), LV_PART_KNOB);
+        lv_obj_set_style_bg_opa(sliderBrightness, LV_OPA_COVER, LV_PART_KNOB);
         lv_obj_set_width(sliderBrightness, LV_PCT(50));
         lv_obj_align(sliderBrightness, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_slider_set_range(sliderBrightness, 0, 255);
@@ -144,9 +160,11 @@ public:
         lv_obj_set_style_border_width(tb_wrapper, 0, LV_STATE_DEFAULT);
 
         auto* tb_label = lv_label_create(tb_wrapper);
+        lvgl::obj_set_style_text_visible(tb_label);
         lv_label_set_text(tb_label, "Trackball");
         lv_obj_align(tb_label, LV_ALIGN_LEFT_MID, 0, 0);
         switchTrackball = lv_switch_create(tb_wrapper);
+        lvgl::obj_set_style_switch_visible(switchTrackball);
         if (kbSettings.trackballEnabled) lv_obj_add_state(switchTrackball, LV_STATE_CHECKED);
         lv_obj_align(switchTrackball, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_obj_add_event_cb(switchTrackball, onTrackballSwitch, LV_EVENT_VALUE_CHANGED, this);
@@ -158,9 +176,11 @@ public:
         lv_obj_set_style_border_width(to_enable_wrapper, 0, LV_STATE_DEFAULT);
 
         auto* to_enable_label = lv_label_create(to_enable_wrapper);
+        lvgl::obj_set_style_text_visible(to_enable_label);
         lv_label_set_text(to_enable_label, "Auto backlight off");
         lv_obj_align(to_enable_label, LV_ALIGN_LEFT_MID, 0, 0);
         switchTimeoutEnable = lv_switch_create(to_enable_wrapper);
+        lvgl::obj_set_style_switch_visible(switchTimeoutEnable);
         if (kbSettings.backlightTimeoutEnabled) lv_obj_add_state(switchTimeoutEnable, LV_STATE_CHECKED);
         lv_obj_align(switchTimeoutEnable, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_obj_add_event_cb(switchTimeoutEnable, onTimeoutEnableSwitch, LV_EVENT_VALUE_CHANGED, this);
@@ -171,6 +191,7 @@ public:
         lv_obj_set_style_border_width(timeout_select_wrapper, 0, LV_STATE_DEFAULT);
 
         auto* timeout_value_label = lv_label_create(timeout_select_wrapper);
+        lvgl::obj_set_style_text_visible(timeout_value_label);
         lv_label_set_text(timeout_value_label, "Timeout");
         lv_obj_align(timeout_value_label, LV_ALIGN_LEFT_MID, 0, 0);
 
@@ -178,7 +199,14 @@ public:
         timeoutDropdown = lv_dropdown_create(timeout_select_wrapper);
         lv_dropdown_set_options(timeoutDropdown, "15 seconds\n30 seconds\n1 minute\n2 minutes\n5 minutes\nNever");
         lv_obj_align(timeoutDropdown, LV_ALIGN_RIGHT_MID, 0, 0);
+        lv_obj_set_style_bg_color(timeoutDropdown, lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(timeoutDropdown, lv_color_foreground(), LV_PART_MAIN);
         lv_obj_set_style_border_color(timeoutDropdown, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_width(timeoutDropdown, 1, LV_PART_MAIN);
+        
+        // Style the list that opens
+        auto* list = lv_dropdown_get_list(timeoutDropdown);
+        lvgl::obj_set_style_list_visible(list);
         lv_obj_set_style_border_width(timeoutDropdown, 1, LV_PART_MAIN);
         lv_obj_add_event_cb(timeoutDropdown, onTimeoutChanged, LV_EVENT_VALUE_CHANGED, this);
         // Initialize dropdown selection from settings

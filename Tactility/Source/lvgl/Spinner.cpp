@@ -2,6 +2,7 @@
 
 #include <Tactility/Assets.h>
 #include <Tactility/CoreDefines.h>
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/Log.h>
 
 #include <lvgl.h>
@@ -30,6 +31,8 @@ lv_obj_t* spinner_create(lv_obj_t* parent) {
     lv_obj_class_init_obj(obj);
 
     lv_image_set_src(obj, TT_ASSETS_UI_SPINNER);
+    lv_obj_set_style_image_recolor(obj, ::lv_color_foreground(), LV_STATE_DEFAULT);
+    lv_obj_set_style_image_recolor_opa(obj, LV_OPA_COVER, LV_STATE_DEFAULT);
 
     return obj;
 }

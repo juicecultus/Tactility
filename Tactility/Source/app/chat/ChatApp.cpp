@@ -6,6 +6,7 @@
 
 #include <Tactility/app/AppContext.h>
 #include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/Assets.h>
 #include <Tactility/service/espnow/EspNow.h>
@@ -30,6 +31,7 @@ class ChatApp : public App {
 
     void addMessage(const char* message) {
         lv_obj_t* msg_label = lv_label_create(msg_list);
+        lvgl::obj_set_style_text_visible(msg_label);
         lv_label_set_text(msg_label, message);
         lv_obj_set_width(msg_label, lv_pct(100));
         lv_label_set_long_mode(msg_label, LV_LABEL_LONG_WRAP);
@@ -104,38 +106,39 @@ public:
 
         // Message list
         msg_list = lv_list_create(parent);
+        lvgl::obj_set_style_list_visible(msg_list);
         lv_obj_set_flex_grow(msg_list, 1);
-        lv_obj_set_width(msg_list, LV_PCT(100));
-        lv_obj_set_flex_grow(msg_list, 1);
-        lv_obj_set_style_bg_color(msg_list, lv_color_background(), 0);
-        lv_obj_set_style_border_width(msg_list, 1, 0);
-        lv_obj_set_style_border_color(msg_list, lv_color_foreground(), 0);
-        lv_obj_set_style_pad_ver(msg_list, 0, 0);
-        lv_obj_set_style_pad_hor(msg_list, 4, 0);
 
         // Input panel
         auto* bottom_wrapper = lv_obj_create(parent);
         lv_obj_set_flex_flow(bottom_wrapper, LV_FLEX_FLOW_ROW);
         lv_obj_set_size(bottom_wrapper, LV_PCT(100), LV_SIZE_CONTENT);
-        lv_obj_set_style_pad_all(bottom_wrapper, 0, 0);
+        lv_obj_set_style_pad_all(bottom_wrapper, 8, 0);
         lv_obj_set_style_pad_column(bottom_wrapper, 4, 0);
         lv_obj_set_style_border_opa(bottom_wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(bottom_wrapper);
 
         // Input field
         input_field = lv_textarea_create(bottom_wrapper);
+        lvgl::obj_set_style_text_visible(input_field);
+        lv_obj_set_style_bg_color(input_field, lv_color_background_darkest(), LV_STATE_DEFAULT);
+        lv_obj_set_style_border_color(input_field, lv_color_foreground(), LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(input_field, 1, LV_STATE_DEFAULT);
         lv_obj_set_flex_grow(input_field, 1);
         lv_textarea_set_placeholder_text(input_field, "Type a message...");
         lv_textarea_set_one_line(input_field, true);
 
         // Send button
         auto* send_btn = lv_button_create(bottom_wrapper);
+        lvgl::obj_set_style_button_visible(send_btn);
         lv_obj_set_style_margin_all(send_btn, 0, LV_STATE_DEFAULT);
         lv_obj_set_style_margin_top(send_btn, 2, LV_STATE_DEFAULT); // Hack to fix alignment
         lv_obj_add_event_cb(send_btn, onSendClicked, LV_EVENT_CLICKED, this);
 
-        auto* btn_label = lv_label_create(send_btn);
-        lv_label_set_text(btn_label, "Send");
-        lv_obj_center(btn_label);
+        auto* send_label = lv_label_create(send_btn);
+        lvgl::obj_set_style_text_visible(send_label);
+        lv_label_set_text(send_label, LV_SYMBOL_PLAY);
+        lv_obj_center(send_label);
     }
 
     ~ChatApp() override = default;

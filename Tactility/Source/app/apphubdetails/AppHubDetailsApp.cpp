@@ -4,6 +4,8 @@
 #include <Tactility/app/AppRegistration.h>
 #include <Tactility/file/File.h>
 #include <Tactility/lvgl/LvglSync.h>
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/network/Http.h>
 #include <Tactility/Paths.h>
@@ -193,12 +195,16 @@ public:
         lv_obj_set_width(wrapper, LV_PCT(100));
         lv_obj_set_flex_grow(wrapper, 1);
         lv_obj_set_flex_flow(wrapper, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_all(wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(wrapper);
 
         updateLabel = lv_label_create(wrapper);
         lv_label_set_text(updateLabel, "Update available!");
-        lv_obj_set_style_text_color(updateLabel, lv_color_make(0xff, 0xff, 00), LV_STATE_DEFAULT);
+        lv_obj_set_style_text_color(updateLabel, lv_color_make(0xCC, 0x88, 0x00), LV_STATE_DEFAULT); // Darker yellow for visibility
 
         auto* description_label = lv_label_create(wrapper);
+        lvgl::obj_set_style_text_visible(description_label);
         lv_obj_set_width(description_label, LV_PCT(100));
         lv_label_set_long_mode(description_label, LV_LABEL_LONG_MODE_WRAP);
         if (!entry.appDescription.empty()) {
@@ -208,6 +214,7 @@ public:
         }
 
         auto* version_label = lv_label_create(wrapper);
+        lvgl::obj_set_style_text_visible(version_label);
         lv_label_set_text_fmt(version_label, "Version %s", entry.appVersionName.c_str());
 
         updateViews();

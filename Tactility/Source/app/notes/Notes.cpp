@@ -2,6 +2,7 @@
 #include <Tactility/app/fileselection/FileSelection.h>
 #include <Tactility/file/FileLock.h>
 #include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/lvgl/LvglSync.h>
 #include <Tactility/service/loader/Loader.h>
@@ -134,8 +135,11 @@ class NotesApp final : public App {
         lv_dropdown_set_text(uiDropDownMenu, "Menu");
         lv_dropdown_set_symbol(uiDropDownMenu, LV_SYMBOL_DOWN);
         lv_dropdown_set_selected_highlight(uiDropDownMenu, false);
+        lv_obj_set_style_bg_color(uiDropDownMenu, lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(uiDropDownMenu, lv_color_foreground(), LV_PART_MAIN);
         lv_obj_set_style_border_color(uiDropDownMenu, lv_color_foreground(), LV_PART_MAIN);
         lv_obj_set_style_border_width(uiDropDownMenu, 1, LV_PART_MAIN);
+        lvgl::obj_set_style_list_visible(lv_dropdown_get_list(uiDropDownMenu));
         lv_obj_align(uiDropDownMenu, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_obj_add_event_cb(uiDropDownMenu,
             [](lv_event_t* e) {
@@ -151,18 +155,19 @@ class NotesApp final : public App {
         lv_obj_set_flex_align(wrapper, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
         lv_obj_set_flex_grow(wrapper, 1);
         lv_obj_set_width(wrapper, LV_PCT(100));
-        lv_obj_set_height(wrapper, LV_PCT(100));
-        lv_obj_set_style_pad_all(wrapper, 0, LV_PART_MAIN);
-        lv_obj_set_style_pad_row(wrapper, 0, LV_PART_MAIN);
+        lv_obj_set_style_pad_all(wrapper, 8, LV_PART_MAIN);
         lv_obj_set_style_border_width(wrapper, 0, 0);
         lv_obj_remove_flag(wrapper, LV_OBJ_FLAG_SCROLLABLE);
+        lvgl::obj_set_style_bg_invisible(wrapper);
 
         uiNoteText = lv_textarea_create(wrapper);
         lv_obj_set_width(uiNoteText, LV_PCT(100));
         lv_obj_set_height(uiNoteText, LV_PCT(86));
         lv_textarea_set_password_mode(uiNoteText, false);
-        lv_obj_set_style_bg_color(uiNoteText, lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(uiNoteText, lv_color_background_darkest(), LV_PART_MAIN);
         lv_obj_set_style_text_color(uiNoteText, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_color(uiNoteText, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_width(uiNoteText, 1, LV_PART_MAIN);
         lv_textarea_set_placeholder_text(uiNoteText, "Notes...");
 
         lv_obj_t* footer = lv_obj_create(wrapper);
@@ -179,6 +184,7 @@ class NotesApp final : public App {
         lv_obj_remove_flag(footer, LV_OBJ_FLAG_SCROLLABLE);
 
         uiCurrentFileName = lv_label_create(footer);
+        lvgl::obj_set_style_text_visible(uiCurrentFileName);
         lv_label_set_long_mode(uiCurrentFileName, LV_LABEL_LONG_MODE_SCROLL_CIRCULAR);
         lv_obj_set_width(uiCurrentFileName, LV_SIZE_CONTENT);
         lv_obj_set_height(uiCurrentFileName, LV_SIZE_CONTENT);

@@ -152,9 +152,11 @@ public:
 
         lv_obj_t* wrapper = lv_obj_create(parent);
         lv_obj_set_width(wrapper, LV_PCT(100));
-        lv_obj_set_style_border_width(wrapper, 0, 0);
         lv_obj_set_flex_grow(wrapper, 1);
         lv_obj_set_flex_flow(wrapper, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_all(wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(wrapper);
 
         // Top row: enable/disable
         lv_obj_t* switch_container = lv_obj_create(wrapper);
@@ -165,18 +167,24 @@ public:
         lvgl::obj_set_style_bg_invisible(switch_container);
 
         enableLabel = lv_label_create(switch_container);
+        lvgl::obj_set_style_text_visible(enableLabel);
         lv_label_set_text(enableLabel, "Charging enabled");
         lv_obj_set_align(enableLabel, LV_ALIGN_LEFT_MID);
 
         lv_obj_t* enable_switch = lv_switch_create(switch_container);
+        lvgl::obj_set_style_switch_visible(enable_switch);
         lv_obj_add_event_cb(enable_switch, onPowerEnabledChangedCallback, LV_EVENT_VALUE_CHANGED, this);
         lv_obj_set_align(enable_switch, LV_ALIGN_RIGHT_MID);
 
         enableSwitch = enable_switch;
         chargeStateLabel = lv_label_create(wrapper);
+        lvgl::obj_set_style_text_visible(chargeStateLabel);
         chargeLevelLabel = lv_label_create(wrapper);
+        lvgl::obj_set_style_text_visible(chargeLevelLabel);
         batteryVoltageLabel = lv_label_create(wrapper);
+        lvgl::obj_set_style_text_visible(batteryVoltageLabel);
         currentLabel = lv_label_create(wrapper);
+        lvgl::obj_set_style_text_visible(currentLabel);
 
         updateUi();
 

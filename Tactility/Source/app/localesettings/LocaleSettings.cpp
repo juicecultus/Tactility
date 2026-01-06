@@ -2,6 +2,8 @@
 #include <Tactility/RecursiveMutex.h>
 #include <Tactility/app/timezone/TimeZone.h>
 #include <Tactility/app/localesettings/TextResources.h>
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/lvgl/LvglSync.h>
 #include <Tactility/service/loader/Loader.h>
@@ -100,6 +102,9 @@ public:
         lv_obj_set_flex_flow(main_wrapper, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_width(main_wrapper, LV_PCT(100));
         lv_obj_set_flex_grow(main_wrapper, 1);
+        lv_obj_set_style_pad_all(main_wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(main_wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(main_wrapper);
 
         // Region
 
@@ -110,11 +115,16 @@ public:
         lv_obj_set_style_border_width(region_wrapper, 0, 0);
 
         auto* region_label = lv_label_create(region_wrapper);
+        lvgl::obj_set_style_text_visible(region_label);
         lv_label_set_text(region_label, textResources[i18n::Text::REGION].c_str());
         lv_obj_align(region_label, LV_ALIGN_LEFT_MID, 4, 0);
 
         // Region text area for user input (e.g., US, EU, JP)
         regionTextArea = lv_textarea_create(region_wrapper);
+        lvgl::obj_set_style_text_visible(regionTextArea);
+        lv_obj_set_style_bg_color(regionTextArea, ::lv_color_background_darkest(), LV_STATE_DEFAULT);
+        lv_obj_set_style_border_color(regionTextArea, ::lv_color_foreground(), LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(regionTextArea, 1, LV_STATE_DEFAULT);
         lv_obj_set_width(regionTextArea, 120);
         lv_textarea_set_one_line(regionTextArea, true);
         lv_textarea_set_max_length(regionTextArea, 50);
@@ -137,12 +147,18 @@ public:
         lv_obj_set_style_border_width(language_wrapper, 0, 0);
 
         auto* languageLabel = lv_label_create(language_wrapper);
+        lvgl::obj_set_style_text_visible(languageLabel);
         lv_label_set_text(languageLabel, textResources[i18n::Text::LANGUAGE].c_str());
         lv_obj_align(languageLabel, LV_ALIGN_LEFT_MID, 4, 0);
 
         languageDropdown = lv_dropdown_create(language_wrapper);
         lv_obj_set_width(languageDropdown, 150);
         lv_obj_align(languageDropdown, LV_ALIGN_RIGHT_MID, 0, 0);
+        lv_obj_set_style_bg_color(languageDropdown, ::lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(languageDropdown, ::lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_color(languageDropdown, ::lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_width(languageDropdown, 1, LV_PART_MAIN);
+        lvgl::obj_set_style_list_visible(lv_dropdown_get_list(languageDropdown));
         std::string language_options = getLanguageOptions();
         lv_dropdown_set_options(languageDropdown, language_options.c_str());
         lv_dropdown_set_selected(languageDropdown, static_cast<uint32_t>(settings::getLanguage()));

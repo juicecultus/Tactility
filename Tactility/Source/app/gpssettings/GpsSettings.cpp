@@ -3,7 +3,10 @@
 #include <Tactility/Timer.h>
 #include <Tactility/app/AppManifest.h>
 #include <Tactility/app/alertdialog/AlertDialog.h>
+#include <Tactility/service/loader/Loader.h>
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/LvglSync.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/service/gps/GpsService.h>
 #include <Tactility/service/gps/GpsState.h>
@@ -73,6 +76,7 @@ class GpsSettingsApp final : public App {
 
     void createInfoView(hal::gps::GpsModel model) {
         auto* label = lv_label_create(infoContainerWidget);
+        lvgl::obj_set_style_text_visible(label);
         if (model == hal::gps::GpsModel::Unknown) {
             lv_label_set_text(label, "Model: auto-detect");
         } else {
@@ -120,12 +124,15 @@ class GpsSettingsApp final : public App {
         lv_obj_set_flex_flow(left_wrapper, LV_FLEX_FLOW_COLUMN);
 
         auto* uart_label = lv_label_create(left_wrapper);
+        lvgl::obj_set_style_text_visible(uart_label);
         lv_label_set_text_fmt(uart_label, "UART: %s", configuration.uartName);
 
         auto* baud_label = lv_label_create(left_wrapper);
+        lvgl::obj_set_style_text_visible(baud_label);
         lv_label_set_text_fmt(baud_label, "Baud: %lu", configuration.baudRate);
 
         auto* model_label = lv_label_create(left_wrapper);
+        lvgl::obj_set_style_text_visible(model_label);
         if (configuration.model == hal::gps::GpsModel::Unknown) {
             lv_label_set_text(model_label, "Model: auto-detect");
         } else {
@@ -143,6 +150,7 @@ class GpsSettingsApp final : public App {
         lv_obj_add_event_cb(delete_button, onDeleteConfiguration, LV_EVENT_SHORT_CLICKED, this);
         lv_obj_set_user_data(delete_button, reinterpret_cast<void*>(index));
         auto* delete_label = lv_label_create(delete_button);
+        lvgl::obj_set_style_text_visible(delete_label);
         lv_label_set_text_fmt(delete_label, LV_SYMBOL_TRASH);
     }
 
@@ -291,7 +299,8 @@ public:
         lv_obj_set_width(main_wrapper, LV_PCT(100));
         lv_obj_set_flex_grow(main_wrapper, 1);
         lv_obj_set_style_border_width(main_wrapper, 0, 0);
-        lv_obj_set_style_pad_all(main_wrapper, 0, 0);
+        lv_obj_set_style_pad_all(main_wrapper, 8, 0);
+        lvgl::obj_set_style_bg_invisible(main_wrapper);
 
         statusWrapper = lv_obj_create(main_wrapper);
         lv_obj_set_width(statusWrapper, LV_PCT(100));
@@ -300,6 +309,7 @@ public:
         lv_obj_set_style_border_width(statusWrapper, 0, 0);
 
         statusLabelWidget = lv_label_create(statusWrapper);
+        lvgl::obj_set_style_text_visible(statusLabelWidget);
         lv_obj_align(statusLabelWidget, LV_ALIGN_TOP_LEFT, 0, 0);
 
         infoContainerWidget = lv_obj_create(statusWrapper);
@@ -328,7 +338,9 @@ public:
         lv_obj_set_style_margin_bottom(addGpsWrapper, 8, 0);
 
         auto* add_gps_button = lv_button_create(addGpsWrapper);
+        lvgl::obj_set_style_button_visible(add_gps_button);
         auto* add_gps_label = lv_label_create(add_gps_button);
+        lvgl::obj_set_style_text_visible(add_gps_label);
         lv_label_set_text(add_gps_label, "Add GPS");
         lv_obj_add_event_cb(add_gps_button, onAddGpsCallback, LV_EVENT_SHORT_CLICKED, this);
         lv_obj_align(add_gps_button, LV_ALIGN_TOP_MID, 0, 0);

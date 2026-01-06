@@ -1,6 +1,8 @@
 #include <Tactility/Assets.h>
 #include <Tactility/app/AppManifest.h>
 #include <Tactility/app/timezone/TimeZone.h>
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/RecursiveMutex.h>
 #include <Tactility/lvgl/LvglSync.h>
@@ -58,6 +60,9 @@ public:
         lv_obj_set_flex_flow(main_wrapper, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_width(main_wrapper, LV_PCT(100));
         lv_obj_set_flex_grow(main_wrapper, 1);
+        lv_obj_set_style_pad_all(main_wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(main_wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(main_wrapper);
 
         // 24-hour format toggle
 
@@ -68,10 +73,12 @@ public:
         lv_obj_set_style_border_width(time_format_wrapper, 0, 0);
 
         auto* time_24h_label = lv_label_create(time_format_wrapper);
+        lvgl::obj_set_style_text_visible(time_24h_label);
         lv_label_set_text(time_24h_label, "24-hour format");
         lv_obj_align(time_24h_label, LV_ALIGN_LEFT_MID, 4, 0);
 
         auto* time_24h_switch = lv_switch_create(time_format_wrapper);
+        lvgl::obj_set_style_switch_visible(time_24h_switch);
         lv_obj_align(time_24h_switch, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_obj_add_event_cb(time_24h_switch, onTimeFormatChanged, LV_EVENT_VALUE_CHANGED, nullptr);
         if (settings::isTimeFormat24Hour()) {
@@ -89,6 +96,7 @@ public:
         lv_obj_set_style_border_width(date_format_wrapper, 0, 0);
 
         auto* date_format_label = lv_label_create(date_format_wrapper);
+        lvgl::obj_set_style_text_visible(date_format_label);
         lv_label_set_text(date_format_label, "Date format");
         lv_obj_align(date_format_label, LV_ALIGN_LEFT_MID, 4, 0);
 
@@ -96,6 +104,11 @@ public:
         lv_obj_set_width(dateFormatDropdown, 150);
         lv_obj_align(dateFormatDropdown, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_dropdown_set_options(dateFormatDropdown, "MM/DD/YYYY\nDD/MM/YYYY\nYYYY-MM-DD\nYYYY/MM/DD");
+        lv_obj_set_style_bg_color(dateFormatDropdown, ::lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(dateFormatDropdown, ::lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_color(dateFormatDropdown, ::lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_width(dateFormatDropdown, 1, LV_PART_MAIN);
+        lvgl::obj_set_style_list_visible(lv_dropdown_get_list(dateFormatDropdown));
         
         settings::SystemSettings sysSettings;
         if (settings::loadSystemSettings(sysSettings)) {
@@ -116,15 +129,18 @@ public:
         lv_obj_set_style_border_width(timezone_wrapper, 0, 0);
 
         auto* timezone_label = lv_label_create(timezone_wrapper);
+        lvgl::obj_set_style_text_visible(timezone_label);
         lv_label_set_text(timezone_label, "Timezone");
         lv_obj_align(timezone_label, LV_ALIGN_LEFT_MID, 4, 0);
 
         auto* timezone_button = lv_button_create(timezone_wrapper);
+        lvgl::obj_set_style_button_visible(timezone_button);
         lv_obj_set_width(timezone_button, 150);
         lv_obj_align(timezone_button, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_obj_add_event_cb(timezone_button, onTimeZonePressed, LV_EVENT_SHORT_CLICKED, nullptr);
 
         timeZoneLabel = lv_label_create(timezone_button);
+        lvgl::obj_set_style_text_visible(timeZoneLabel);
         std::string timeZoneName = settings::getTimeZoneName();
         if (timeZoneName.empty()) {
             timeZoneName = "not set";

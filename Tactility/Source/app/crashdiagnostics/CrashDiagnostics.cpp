@@ -6,6 +6,7 @@
 #include <Tactility/app/crashdiagnostics/QrUrl.h>
 #include <Tactility/app/launcher/Launcher.h>
 #include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Statusbar.h>
 #include <Tactility/service/loader/Loader.h>
 
@@ -28,21 +29,34 @@ class CrashDiagnosticsApp : public App {
 public:
 
     void onShow(AppContext& app, lv_obj_t* parent) override {
+        lv_obj_set_flex_flow(parent, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_row(parent, 0, LV_STATE_DEFAULT);
+
+        auto* main_wrapper = lv_obj_create(parent);
+        lv_obj_set_width(main_wrapper, LV_PCT(100));
+        lv_obj_set_flex_grow(main_wrapper, 1);
+        lv_obj_set_flex_flow(main_wrapper, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_all(main_wrapper, 8, LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(main_wrapper, 0, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(main_wrapper);
+
         auto* display = lv_obj_get_display(parent);
-        int32_t parent_height = lv_display_get_vertical_resolution(display) - lvgl::STATUSBAR_HEIGHT;
+        int32_t screen_height = lv_display_get_vertical_resolution(display) - lvgl::STATUSBAR_HEIGHT;
 
-        lv_obj_add_event_cb(parent, onContinuePressed, LV_EVENT_SHORT_CLICKED, nullptr);
-        auto* top_label = lv_label_create(parent);
+        lv_obj_add_event_cb(main_wrapper, onContinuePressed, LV_EVENT_SHORT_CLICKED, nullptr);
+        auto* top_label = lv_label_create(main_wrapper);
+        lvgl::obj_set_style_text_visible(top_label);
         lv_label_set_text(top_label, "Oops! We've crashed ..."); // TODO: Funny messages
-        lv_obj_align(top_label, LV_ALIGN_TOP_MID, 0, 2);
+        lv_obj_align(top_label, LV_ALIGN_TOP_MID, 0, 0);
 
-        auto* bottom_label = lv_label_create(parent);
+        auto* bottom_label = lv_label_create(main_wrapper);
+        lvgl::obj_set_style_text_visible(bottom_label);
         if (hal::hasDevice(hal::Device::Type::Touch)) {
             lv_label_set_text(bottom_label, "Tap screen to continue");
         } else {
             lv_label_set_text(bottom_label, "Reboot device to continue");
         }
-        lv_obj_align(bottom_label, LV_ALIGN_BOTTOM_MID, 0, -2);
+        lv_obj_align(bottom_label, LV_ALIGN_BOTTOM_MID, 0, 0);
 
         std::string url = getUrlFromCrashData();
         TT_LOG_I(TAG, "%s", url.c_str());
@@ -77,8 +91,8 @@ public:
         int32_t top_label_height = lv_obj_get_height(top_label) + 2;
         int32_t bottom_label_height = lv_obj_get_height(bottom_label) + 2;
         TT_LOG_I(TAG, "Create canvas");
-        int32_t available_height = parent_height - top_label_height - bottom_label_height;
-        int32_t available_width = lv_display_get_horizontal_resolution(display);
+        int32_t available_height = screen_height - top_label_height - bottom_label_height - 16; // 16 for padding
+        int32_t available_width = lv_display_get_horizontal_resolution(display) - 16;
         int32_t smallest_size = std::min(available_height, available_width);
         int32_t pixel_size;
         if (qrcode.size * 2 <= smallest_size) {
@@ -91,7 +105,7 @@ public:
             return;
         }
 
-        auto* canvas = lv_canvas_create(parent);
+        auto* canvas = lv_canvas_create(main_wrapper);
         lv_obj_set_size(canvas, pixel_size * qrcode.size, pixel_size * qrcode.size);
         lv_obj_align(canvas, LV_ALIGN_CENTER, 0, 0);
         lv_canvas_fill_bg(canvas, lv_color_background(), LV_OPA_COVER);

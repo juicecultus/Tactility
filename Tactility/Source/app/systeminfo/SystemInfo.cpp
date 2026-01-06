@@ -1,4 +1,6 @@
 #include <Tactility/TactilityConfig.h>
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/lvgl/LvglSync.h>
 
@@ -139,13 +141,21 @@ static MemoryBarWidgets createMemoryBar(lv_obj_t* parent, const char* label) {
     lv_obj_set_style_bg_opa(container, 0, LV_STATE_DEFAULT);
 
     auto* left_label = lv_label_create(container);
+    lvgl::obj_set_style_text_visible(left_label);
     lv_label_set_text(left_label, label);
     lv_obj_set_width(left_label, 60);
 
     auto* bar = lv_bar_create(container);
+    lv_obj_set_style_bg_color(bar, ::lv_color_background_darkest(), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_border_width(bar, 1, LV_PART_MAIN);
+    lv_obj_set_style_border_color(bar, ::lv_color_foreground(), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(bar, ::lv_color_foreground(), LV_PART_INDICATOR);
+    lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, LV_PART_INDICATOR);
     lv_obj_set_flex_grow(bar, 1);
 
     auto* bottom_label = lv_label_create(parent);
+    lvgl::obj_set_style_text_visible(bottom_label);
     lv_obj_set_width(bottom_label, LV_PCT(100));
     lv_obj_set_style_text_align(bottom_label, LV_TEXT_ALIGN_RIGHT, 0);
 
@@ -215,6 +225,7 @@ static void clearContainer(lv_obj_t* container) {
 
 static void addRtosTask(lv_obj_t* parent, const TaskStatus_t& task, uint32_t totalRuntime) {
     auto* label = lv_label_create(parent);
+    lvgl::obj_set_style_text_visible(label);
     const char* name = (task.pcTaskName == nullptr || task.pcTaskName[0] == 0) ? "(unnamed)" : task.pcTaskName;
 
     // If totalRuntime provided, show CPU percentage; otherwise just show state
@@ -233,6 +244,7 @@ static void updateRtosTasks(lv_obj_t* parent, bool showCpuPercent) {
     auto* tasks = (TaskStatus_t*)malloc(sizeof(TaskStatus_t) * count);
     if (!tasks) {
         auto* error_label = lv_label_create(parent);
+        lvgl::obj_set_style_text_visible(error_label);
         lv_label_set_text(error_label, "Failed to allocate memory for task list");
         return;
     }
@@ -257,6 +269,7 @@ static void updateRtosTasks(lv_obj_t* parent, bool showCpuPercent) {
 
 static void addDevice(lv_obj_t* parent, const std::shared_ptr<hal::Device>& device) {
     auto* label = lv_label_create(parent);
+    lvgl::obj_set_style_text_visible(label);
     lv_label_set_text(label, device->getName().c_str());
 }
 
@@ -433,18 +446,21 @@ class SystemInfoApp final : public App {
         // Safety check - if no PSRAM, show error
         if (total == 0) {
             auto* error_label = lv_label_create(psramContainer);
+            lvgl::obj_set_style_text_visible(error_label);
             lv_label_set_text(error_label, "No PSRAM detected");
             return;
         }
 
         // Summary
         auto* summary_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(summary_label);
         lv_label_set_text(summary_label, "PSRAM Usage Summary");
         lv_obj_set_style_text_font(summary_label, &lv_font_montserrat_14, 0);
         lv_obj_set_style_pad_bottom(summary_label, 8, 0);
 
         // Current usage
         auto* usage_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(usage_label);
         float used_mb = used / (1024.0f * 1024.0f);
         float total_mb = total / (1024.0f * 1024.0f);
         float used_percent = (used * 100.0f) / total;
@@ -454,6 +470,7 @@ class SystemInfoApp final : public App {
 
         // Peak usage
         auto* peak_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(peak_label);
         float peak_mb = peak_usage / (1024.0f * 1024.0f);
         float peak_percent = (peak_usage * 100.0f) / total;
         auto peak_text = std::format("Peak: {:.2f} MB ({:.1f}% of total)",
@@ -462,12 +479,14 @@ class SystemInfoApp final : public App {
 
         // Minimum free (lowest point)
         auto* min_free_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(min_free_label);
         float min_free_mb = min_free / (1024.0f * 1024.0f);
         auto min_free_text = std::format("Min Free: {:.2f} MB", min_free_mb);
         lv_label_set_text(min_free_label, min_free_text.c_str());
 
         // Largest contiguous block
         auto* largest_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(largest_label);
         float largest_mb = largest_block / (1024.0f * 1024.0f);
         auto largest_text = std::format("Largest Block: {:.2f} MB", largest_mb);
         lv_label_set_text(largest_label, largest_text.c_str());
@@ -480,6 +499,7 @@ class SystemInfoApp final : public App {
 
         // PSRAM Configuration section
         auto* config_header = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(config_header);
         lv_label_set_text(config_header, "PSRAM Configuration");
         lv_obj_set_style_text_font(config_header, &lv_font_montserrat_14, 0);
         lv_obj_set_style_pad_bottom(config_header, 8, 0);
@@ -493,6 +513,7 @@ class SystemInfoApp final : public App {
 
         // Display threshold configuration
         auto* threshold_info = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(threshold_info);
         if (threshold >= 1024) {
             lv_label_set_text_fmt(threshold_info, "• Threshold: >=%d KB -> PSRAM", threshold / 1024);
         } else {
@@ -500,6 +521,7 @@ class SystemInfoApp final : public App {
         }
 
         auto* internal_info = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(internal_info);
         if (threshold >= 1024) {
             lv_label_set_text_fmt(internal_info, "• Allocations <%d KB -> Internal RAM", threshold / 1024);
         } else {
@@ -507,6 +529,7 @@ class SystemInfoApp final : public App {
         }
 
         auto* note_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(note_label);
         lv_label_set_text(note_label, "• DMA buffers always use Internal RAM");
 
         // Spacer after config
@@ -517,6 +540,7 @@ class SystemInfoApp final : public App {
 
         // Known PSRAM consumers header
         auto* consumers_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(consumers_label);
         lv_label_set_text(consumers_label, "PSRAM Allocation Strategy");
         lv_obj_set_style_text_font(consumers_label, &lv_font_montserrat_14, 0);
         lv_obj_set_style_pad_bottom(consumers_label, 8, 0);
@@ -528,21 +552,27 @@ class SystemInfoApp final : public App {
 
         // List what automatically goes to PSRAM
         auto* lvgl_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(lvgl_label);
         lv_label_set_text(lvgl_label, "• All LVGL widgets (buttons, labels, etc.)");
 
         auto* framebuffer_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(framebuffer_label);
         lv_label_set_text(framebuffer_label, "• Display framebuffers");
 
         auto* wifi_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(wifi_label);
         lv_label_set_text(wifi_label, "• WiFi/Network buffers");
 
         auto* file_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(file_label);
         lv_label_set_text(file_label, "• File I/O buffers");
 
         auto* task_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(task_label);
         lv_label_set_text(task_label, "• Task stacks (when enabled)");
 
         auto* general_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(general_label);
         if (threshold >= 1024) {
             lv_label_set_text_fmt(general_label, "• All allocations >=%d KB", threshold / 1024);
         } else {
@@ -557,20 +587,25 @@ class SystemInfoApp final : public App {
 
         // App behavior explanation
         auto* app_behavior_label = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(app_behavior_label);
         lv_label_set_text(app_behavior_label, "App Memory Behavior");
         lv_obj_set_style_text_font(app_behavior_label, &lv_font_montserrat_14, 0);
         lv_obj_set_style_pad_bottom(app_behavior_label, 8, 0);
 
         auto* app_note1 = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(app_note1);
         lv_label_set_text(app_note1, "• Apps allocate UI when opened (10-50 KB)");
 
         auto* app_note2 = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(app_note2);
         lv_label_set_text(app_note2, "• All app UI goes to PSRAM automatically");
 
         auto* app_note3 = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(app_note3);
         lv_label_set_text(app_note3, "• Apps deallocate when closed (no caching)");
 
         auto* app_note4 = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(app_note4);
         lv_label_set_text(app_note4, "• One app open at a time = 10-50 KB in PSRAM");
 #endif
     }
@@ -585,7 +620,8 @@ class SystemInfoApp final : public App {
         lv_obj_set_flex_flow(wrapper, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_width(wrapper, LV_PCT(100));
         lv_obj_set_flex_grow(wrapper, 1);
-        lv_obj_set_style_pad_all(wrapper, 0, LV_STATE_DEFAULT);
+        lv_obj_set_style_pad_all(wrapper, 8, LV_STATE_DEFAULT);
+        lvgl::obj_set_style_bg_invisible(wrapper);
 
         auto* tabview = lv_tabview_create(wrapper);
         lv_tabview_set_tab_bar_position(tabview, LV_DIR_LEFT);
@@ -648,14 +684,17 @@ class SystemInfoApp final : public App {
 #if configUSE_TRACE_FACILITY
         // CPU tab - summary at top
         cpuSummaryLabel = lv_label_create(cpu_tab);
+        lvgl::obj_set_style_text_visible(cpuSummaryLabel);
         lv_label_set_text(cpuSummaryLabel, "Overall CPU Usage: --.-%");
         lv_obj_set_style_text_font(cpuSummaryLabel, &lv_font_montserrat_14, 0);
         lv_obj_set_style_pad_bottom(cpuSummaryLabel, 4, 0);
         
         taskCountLabel = lv_label_create(cpu_tab);
+        lvgl::obj_set_style_text_visible(taskCountLabel);
         lv_label_set_text(taskCountLabel, "Active Tasks: --.-%");
         
         uptimeLabel = lv_label_create(cpu_tab);
+        lvgl::obj_set_style_text_visible(uptimeLabel);
         lv_label_set_text(uptimeLabel, "System Uptime: --.-%");
         lv_obj_set_style_pad_bottom(uptimeLabel, 8, 0);
         
@@ -680,9 +719,11 @@ class SystemInfoApp final : public App {
 
         // Build info
         auto* tactility_version = lv_label_create(about_tab);
+        lvgl::obj_set_style_text_visible(tactility_version);
         lv_label_set_text_fmt(tactility_version, "Tactility v%s", TT_VERSION);
 #ifdef ESP_PLATFORM
         auto* esp_idf_version = lv_label_create(about_tab);
+        lvgl::obj_set_style_text_visible(esp_idf_version);
         lv_label_set_text_fmt(esp_idf_version, "ESP-IDF v%d.%d.%d", ESP_IDF_VERSION_MAJOR, ESP_IDF_VERSION_MINOR, ESP_IDF_VERSION_PATCH);
 #endif
 

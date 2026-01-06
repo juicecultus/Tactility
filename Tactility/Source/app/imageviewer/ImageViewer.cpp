@@ -17,32 +17,24 @@ constexpr auto* IMAGE_VIEWER_FILE_ARGUMENT = "file";
 class ImageViewerApp final : public App {
 
     void onShow(AppContext& app, lv_obj_t* parent) override {
-        auto wrapper = lv_obj_create(parent);
-        lv_obj_set_size(wrapper, LV_PCT(100), LV_PCT(100));
-        lv_obj_set_style_border_width(wrapper, 0, 0);
-        lv_obj_set_style_pad_all(wrapper, 0, 0);
-        lv_obj_set_style_pad_gap(wrapper, 0, 0);
+        lv_obj_set_flex_flow(parent, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_row(parent, 0, LV_STATE_DEFAULT);
 
-        auto toolbar = lvgl::toolbar_create(wrapper, app);
-        lv_obj_align(toolbar, LV_ALIGN_TOP_MID, 0, 0);
+        lvgl::toolbar_create(parent, app);
 
-        auto* image_wrapper = lv_obj_create(wrapper);
-        lv_obj_align_to(image_wrapper, toolbar, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 0);
+        auto* image_wrapper = lv_obj_create(parent);
         lv_obj_set_width(image_wrapper, LV_PCT(100));
-        auto parent_height = lv_obj_get_height(wrapper);
-        auto toolbar_height = lv_obj_get_height(toolbar);
-        lv_obj_set_height(image_wrapper, parent_height - toolbar_height);
+        lv_obj_set_flex_grow(image_wrapper, 1);
         lv_obj_set_flex_flow(image_wrapper, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_flex_align(image_wrapper, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_style_pad_all(image_wrapper, 0, 0);
-        lv_obj_set_style_pad_gap(image_wrapper, 0, 0);
+        lv_obj_set_style_pad_all(image_wrapper, 8, LV_STATE_DEFAULT);
         lvgl::obj_set_style_bg_invisible(image_wrapper);
 
         auto* image = lv_image_create(image_wrapper);
         lv_obj_align(image, LV_ALIGN_CENTER, 0, 0);
 
-        auto* file_label = lv_label_create(wrapper);
-        lv_obj_align_to(file_label, wrapper, LV_ALIGN_BOTTOM_LEFT, 0, 0);
+        auto* file_label = lv_label_create(image_wrapper);
+        lvgl::obj_set_style_text_visible(file_label);
 
         std::shared_ptr<const Bundle> bundle = app.getParameters();
         tt_check(bundle != nullptr, "Parameters not set");

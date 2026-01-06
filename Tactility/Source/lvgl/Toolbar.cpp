@@ -5,6 +5,7 @@
 #include <Tactility/lvgl/Toolbar.h>
 
 #include <Tactility/service/loader/Loader.h>
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Spinner.h>
 
@@ -94,6 +95,13 @@ lv_obj_t* toolbar_create(lv_obj_t* parent, const std::string& title) {
     lv_obj_set_width(obj, LV_PCT(100));
     lv_obj_set_style_pad_all(obj, 0, LV_STATE_DEFAULT);
 
+    lv_obj_set_style_bg_color(obj, lv_color_background(), LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(obj, LV_OPA_COVER, LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(obj, 0, LV_STATE_DEFAULT);
+    lv_obj_set_style_border_side(obj, LV_BORDER_SIDE_BOTTOM, LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(obj, 1, LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(obj, lv_color_foreground(), LV_STATE_DEFAULT);
+
     lv_obj_center(obj);
     lv_obj_set_flex_flow(obj, LV_FLEX_FLOW_ROW);
 
@@ -104,6 +112,7 @@ lv_obj_t* toolbar_create(lv_obj_t* parent, const std::string& title) {
     lv_obj_set_style_bg_opa(close_button_wrapper, 0, LV_STATE_DEFAULT);
 
     toolbar->close_button = lv_button_create(close_button_wrapper);
+    obj_set_style_button_visible(toolbar->close_button);
 
     if (ui_scale == hal::UiScale::Smallest) {
         lv_obj_set_size(toolbar->close_button, toolbar_height - 8, toolbar_height - 8);
@@ -116,6 +125,8 @@ lv_obj_t* toolbar_create(lv_obj_t* parent, const std::string& title) {
     lv_obj_set_style_pad_all(toolbar->close_button, 0, LV_STATE_DEFAULT);
     lv_obj_align(toolbar->close_button, LV_ALIGN_CENTER, 0, 0);
     toolbar->close_button_image = lv_image_create(toolbar->close_button);
+    lv_obj_set_style_image_recolor(toolbar->close_button_image, lv_color_foreground(), LV_STATE_DEFAULT);
+    lv_obj_set_style_image_recolor_opa(toolbar->close_button_image, LV_OPA_COVER, LV_STATE_DEFAULT);
     lv_obj_align(toolbar->close_button_image, LV_ALIGN_CENTER, 0, 0);
 
     auto* title_wrapper = lv_obj_create(obj);
@@ -134,6 +145,7 @@ lv_obj_t* toolbar_create(lv_obj_t* parent, const std::string& title) {
     }
 
     toolbar->title_label = lv_label_create(title_wrapper);
+    lv_obj_set_style_text_color(toolbar->title_label, lv_color_foreground(), LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(toolbar->title_label, getToolbarFont(ui_scale), LV_STATE_DEFAULT);
     lv_label_set_text(toolbar->title_label, title.c_str());
     lv_label_set_long_mode(toolbar->title_label, LV_LABEL_LONG_MODE_SCROLL);
@@ -186,6 +198,7 @@ lv_obj_t* toolbar_add_button_action(lv_obj_t* obj, const char* imageOrButton, bo
     auto* wrapper = create_action_wrapper(toolbar->action_container);
 
     auto* action_button = lv_button_create(wrapper);
+    obj_set_style_button_visible(action_button);
     if (ui_scale == hal::UiScale::Smallest) {
         lv_obj_set_size(action_button, toolbar_height - 8, toolbar_height - 8);
     } else if (ui_scale == hal::UiScale::Large) {
@@ -201,8 +214,11 @@ lv_obj_t* toolbar_add_button_action(lv_obj_t* obj, const char* imageOrButton, bo
     if (isImage) {
         button_content = lv_image_create(action_button);
         lv_image_set_src(button_content, imageOrButton);
+        lv_obj_set_style_image_recolor(button_content, lv_color_foreground(), LV_STATE_DEFAULT);
+        lv_obj_set_style_image_recolor_opa(button_content, LV_OPA_COVER, LV_STATE_DEFAULT);
     } else {
         button_content = lv_label_create(action_button);
+        obj_set_style_text_visible(button_content);
         lv_label_set_text(button_content, imageOrButton);
     }
     lv_obj_align(button_content, LV_ALIGN_CENTER, 0, 0);
@@ -225,6 +241,7 @@ lv_obj_t* toolbar_add_switch_action(lv_obj_t* obj) {
     lv_obj_set_style_pad_hor(wrapper, 4, LV_STATE_DEFAULT);
 
     lv_obj_t* widget = lv_switch_create(wrapper);
+    obj_set_style_switch_visible(widget);
     lv_obj_set_align(widget, LV_ALIGN_CENTER);
     return widget;
 }

@@ -74,6 +74,15 @@ lv_obj_t* GuiService::createAppViews(lv_obj_t* parent) {
 
     if (softwareKeyboardIsEnabled()) {
         keyboard = lv_keyboard_create(parent);
+        lv_obj_set_style_bg_color(keyboard, lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(keyboard, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_set_style_text_color(keyboard, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_width(keyboard, 1, LV_PART_MAIN);
+        lv_obj_set_style_border_color(keyboard, lv_color_foreground(), LV_PART_MAIN);
+
+        lv_obj_set_style_bg_color(keyboard, lv_color_foreground(), (lv_style_selector_t)LV_PART_ITEMS | LV_STATE_CHECKED);
+        lv_obj_set_style_text_color(keyboard, lv_color_background(), (lv_style_selector_t)LV_PART_ITEMS | LV_STATE_CHECKED);
+
         lv_obj_add_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
     } else {
         keyboard = nullptr;
@@ -111,6 +120,12 @@ void GuiService::redraw() {
 
             lv_obj_t* container = createAppViews(appRootWidget);
             appToRender->getApp()->onShow(*appToRender, container);
+
+            // Trigger full refresh on every page transition
+            auto display = getDisplay();
+            if (display != nullptr) {
+                display->requestRefreshHint(hal::display::DisplayDevice::RefreshHint::ManualRefresh);
+            }
         } else {
             TT_LOG_W(TAG, "nothing to draw");
         }

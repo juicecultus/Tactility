@@ -4,6 +4,7 @@
 #include <Tactility/app/AppContext.h>
 #include <Tactility/app/AppManifest.h>
 #include <Tactility/app/alertdialog/AlertDialog.h>
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/TactilityCore.h>
@@ -57,14 +58,17 @@ public:
         lv_obj_set_width(wrapper, LV_PCT(100));
         lv_obj_set_flex_grow(wrapper, 1);
         lv_obj_set_flex_flow(wrapper, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_all(wrapper, 8, LV_STATE_DEFAULT);
         lv_obj_set_style_border_width(wrapper, 0, LV_STATE_DEFAULT);
         lvgl::obj_set_style_bg_invisible(wrapper);
 
         auto identifier = std::format("Identifier: {}", manifest->appId);
         auto* identifier_label = lv_label_create(wrapper);
+        lvgl::obj_set_style_text_visible(identifier_label);
         lv_label_set_text(identifier_label, identifier.c_str());
 
         auto* location_label = lv_label_create(wrapper);
+        lvgl::obj_set_style_text_visible(location_label);
         std::string location;
         if (manifest->appLocation.isInternal()) {
             location = "internal";
@@ -78,9 +82,11 @@ public:
 
         if (manifest->appLocation.isExternal()) {
             auto* uninstall_button = lv_button_create(wrapper);
+            lvgl::obj_set_style_button_visible(uninstall_button);
             lv_obj_set_width(uninstall_button, LV_PCT(100));
             lv_obj_add_event_cb(uninstall_button, onPressUninstall, LV_EVENT_SHORT_CLICKED, this);
             auto* uninstall_label = lv_label_create(uninstall_button);
+            lvgl::obj_set_style_text_visible(uninstall_label);
             lv_obj_align(uninstall_label, LV_ALIGN_CENTER, 0, 0);
             lv_label_set_text(uninstall_label, "Uninstall");
         }

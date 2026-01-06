@@ -10,6 +10,7 @@
 #include <Tactility/app/ElfApp.h>
 #include <Tactility/kernel/Platform.h>
 #include <Tactility/Log.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/lvgl/LvglSync.h>
 #include <Tactility/StringUtils.h>
@@ -223,6 +224,7 @@ void View::createDirEntryWidget(lv_obj_t* list, dirent& dir_entry) {
     }
 
     lv_obj_t* button = lv_list_add_button(list, symbol, label_text.c_str());
+    lvgl::obj_set_style_button_visible(button);
     lv_obj_add_event_cb(button, &onDirEntryPressedCallback, LV_EVENT_SHORT_CLICKED, this);
     lv_obj_add_event_cb(button, &onDirEntryLongPressedCallback, LV_EVENT_LONG_PRESSED, this);
 }
@@ -271,8 +273,10 @@ void View::showActionsForDirectory() {
     lv_obj_clean(action_list);
 
     auto* rename_button = lv_list_add_button(action_list, LV_SYMBOL_EDIT, "Rename");
+    lvgl::obj_set_style_button_visible(rename_button);
     lv_obj_add_event_cb(rename_button, onRenamePressedCallback, LV_EVENT_SHORT_CLICKED, this);
     auto* delete_button = lv_list_add_button(action_list, LV_SYMBOL_TRASH, "Delete");
+    lvgl::obj_set_style_button_visible(delete_button);
     lv_obj_add_event_cb(delete_button, onDeletePressedCallback, LV_EVENT_SHORT_CLICKED, this);
 
     lv_obj_remove_flag(action_list, LV_OBJ_FLAG_HIDDEN);
@@ -282,8 +286,10 @@ void View::showActionsForFile() {
     lv_obj_clean(action_list);
 
     auto* rename_button = lv_list_add_button(action_list, LV_SYMBOL_EDIT, "Rename");
+    lvgl::obj_set_style_button_visible(rename_button);
     lv_obj_add_event_cb(rename_button, onRenamePressedCallback, LV_EVENT_SHORT_CLICKED, this);
     auto* delete_button = lv_list_add_button(action_list, LV_SYMBOL_TRASH, "Delete");
+    lvgl::obj_set_style_button_visible(delete_button);
     lv_obj_add_event_cb(delete_button, onDeletePressedCallback, LV_EVENT_SHORT_CLICKED, this);
 
     lv_obj_remove_flag(action_list, LV_OBJ_FLAG_HIDDEN);
@@ -323,17 +329,20 @@ void View::init(const AppContext& appContext, lv_obj_t* parent) {
     auto* wrapper = lv_obj_create(parent);
     lv_obj_set_width(wrapper, LV_PCT(100));
     lv_obj_set_style_border_width(wrapper, 0, 0);
-    lv_obj_set_style_pad_all(wrapper, 0, 0);
+    lv_obj_set_style_pad_all(wrapper, 8, 0);
     lv_obj_set_flex_grow(wrapper, 1);
     lv_obj_set_flex_flow(wrapper, LV_FLEX_FLOW_ROW);
+    lvgl::obj_set_style_bg_invisible(wrapper);
 
     dir_entry_list = lv_list_create(wrapper);
+    lvgl::obj_set_style_list_visible(dir_entry_list);
     lv_obj_set_height(dir_entry_list, LV_PCT(100));
     lv_obj_set_flex_grow(dir_entry_list, 1);
 
     lv_obj_add_event_cb(dir_entry_list, dirEntryListScrollBeginCallback, LV_EVENT_SCROLL_BEGIN, this);
 
     action_list = lv_list_create(wrapper);
+    lvgl::obj_set_style_list_visible(action_list);
     lv_obj_set_height(action_list, LV_PCT(100));
     lv_obj_set_flex_grow(action_list, 1);
     lv_obj_add_flag(action_list, LV_OBJ_FLAG_HIDDEN);

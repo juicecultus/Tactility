@@ -5,6 +5,7 @@
 #include <Tactility/app/AppRegistration.h>
 #include <Tactility/hal/power/PowerDevice.h>
 #include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Lvgl.h>
 #include <Tactility/service/loader/Loader.h>
 #include <Tactility/settings/BootSettings.h>
@@ -31,6 +32,7 @@ class LauncherApp final : public App {
         auto button_size = getButtonSize(uiScale);
 
         auto* apps_button = lv_button_create(parent);
+        lvgl::obj_set_style_button_visible(apps_button);
         lv_obj_set_style_pad_all(apps_button, 0, LV_STATE_DEFAULT);
         if (isLandscape) {
             lv_obj_set_style_margin_hor(apps_button, itemMargin, LV_STATE_DEFAULT);
@@ -70,6 +72,7 @@ class LauncherApp final : public App {
         auto button_size = getButtonSize(uiScale);
 
         auto* apps_button = lv_button_create(parent);
+        lvgl::obj_set_style_button_visible(apps_button);
         lv_obj_set_style_pad_all(apps_button, 0, LV_STATE_DEFAULT);
         if (isLandscape) {
             lv_obj_set_style_margin_hor(apps_button, itemMargin, LV_STATE_DEFAULT);
@@ -136,7 +139,11 @@ public:
     }
 
     void onShow(TT_UNUSED AppContext& app, lv_obj_t* parent) override {
+        lv_obj_set_style_bg_color(parent, lv_color_background(), LV_STATE_DEFAULT);
+        lv_obj_set_style_bg_opa(parent, LV_OPA_COVER, LV_STATE_DEFAULT);
+
         auto* buttons_wrapper = lv_obj_create(parent);
+        lvgl::obj_set_style_bg_invisible(buttons_wrapper);
 
         auto ui_scale = hal::getConfiguration()->uiScale;
         auto button_size = getButtonSize(ui_scale);
@@ -191,6 +198,7 @@ public:
 
         if (shouldShowPowerButton()) {
             auto* power_button = lv_btn_create(parent);
+            lvgl::obj_set_style_button_visible(power_button);
             lv_obj_set_style_pad_all(power_button, 8, 0);
             lv_obj_align(power_button, LV_ALIGN_BOTTOM_MID, 0, -10);
             lv_obj_add_event_cb(power_button, onPowerOffPressed, LV_EVENT_SHORT_CLICKED, nullptr);
@@ -199,7 +207,7 @@ public:
 
             auto* power_label = lv_label_create(power_button);
             lv_label_set_text(power_label, LV_SYMBOL_POWER);
-            lv_obj_set_style_text_color(power_label, lv_theme_get_color_primary(parent), LV_STATE_DEFAULT);
+            lv_obj_set_style_text_color(power_label, lv_color_foreground(), LV_STATE_DEFAULT);
         }
     }
 };

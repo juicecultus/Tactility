@@ -1,6 +1,8 @@
 #include <Tactility/app/fileselection/View.h>
 
 #include <Tactility/app/alertdialog/AlertDialog.h>
+#include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/lvgl/LvglSync.h>
 
@@ -133,6 +135,7 @@ void View::createDirEntryWidget(lv_obj_t* list, dirent& dir_entry) {
         symbol = LV_SYMBOL_FILE;
     }
     lv_obj_t* button = lv_list_add_button(list, symbol, dir_entry.d_name);
+    lvgl::obj_set_style_button_visible(button);
     lv_obj_add_event_cb(button, &onDirEntryPressedCallback, LV_EVENT_SHORT_CLICKED, this);
 }
 
@@ -184,11 +187,13 @@ void View::init(lv_obj_t* parent, Mode mode) {
     auto* wrapper = lv_obj_create(parent);
     lv_obj_set_width(wrapper, LV_PCT(100));
     lv_obj_set_style_border_width(wrapper, 0, 0);
-    lv_obj_set_style_pad_all(wrapper, 0, 0);
+    lv_obj_set_style_pad_all(wrapper, 8, LV_STATE_DEFAULT);
     lv_obj_set_flex_grow(wrapper, 1);
     lv_obj_set_flex_flow(wrapper, LV_FLEX_FLOW_ROW);
+    lvgl::obj_set_style_bg_invisible(wrapper);
 
     dir_entry_list = lv_list_create(wrapper);
+    lvgl::obj_set_style_list_visible(dir_entry_list);
     lv_obj_set_height(dir_entry_list, LV_PCT(100));
     lv_obj_set_flex_grow(dir_entry_list, 1);
 
@@ -196,15 +201,22 @@ void View::init(lv_obj_t* parent, Mode mode) {
     lv_obj_set_flex_flow(bottom_wrapper, LV_FLEX_FLOW_ROW);
     lv_obj_set_size(bottom_wrapper, LV_PCT(100), LV_SIZE_CONTENT);
     lv_obj_set_style_border_width(bottom_wrapper, 0, 0);
-    lv_obj_set_style_pad_all(bottom_wrapper, 0, 0);
+    lv_obj_set_style_pad_all(bottom_wrapper, 8, LV_STATE_DEFAULT);
+    lvgl::obj_set_style_bg_invisible(bottom_wrapper);
 
     path_textarea = lv_textarea_create(bottom_wrapper);
+    lvgl::obj_set_style_text_visible(path_textarea);
+    lv_obj_set_style_bg_color(path_textarea, lv_color_background_darkest(), LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(path_textarea, lv_color_foreground(), LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(path_textarea, 1, LV_STATE_DEFAULT);
     lv_textarea_set_one_line(path_textarea, true);
     lv_obj_set_flex_grow(path_textarea, 1);
     lv_obj_add_event_cb(path_textarea, onPathTextChanged, LV_EVENT_VALUE_CHANGED, this);
 
     select_button = lv_button_create(bottom_wrapper);
+    lvgl::obj_set_style_button_visible(select_button);
     auto* select_button_label = lv_label_create(select_button);
+    lvgl::obj_set_style_text_visible(select_button_label);
     lv_label_set_text(select_button_label, "Select");
     lv_obj_add_event_cb(select_button, onSelectButtonPressed, LV_EVENT_SHORT_CLICKED, this);
     lv_obj_add_flag(select_button, LV_OBJ_FLAG_HIDDEN);

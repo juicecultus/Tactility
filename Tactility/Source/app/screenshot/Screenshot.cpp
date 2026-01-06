@@ -12,6 +12,7 @@
 #include <Tactility/lvgl/Lvgl.h>
 #include <Tactility/lvgl/LvglSync.h>
 #include <Tactility/lvgl/Color.h>
+#include <Tactility/lvgl/Style.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/service/screenshot/Screenshot.h>
 
@@ -164,13 +165,18 @@ void ScreenshotApp::createModeSettingWidgets(lv_obj_t* parent) {
     lv_obj_set_style_border_width(mode_wrapper, 0, 0);
 
     auto* mode_label = lv_label_create(mode_wrapper);
+    lvgl::obj_set_style_text_visible(mode_label);
     lv_label_set_text(mode_label, "Mode:");
     lv_obj_align(mode_label, LV_ALIGN_LEFT_MID, 0, 0);
 
     modeDropdown = lv_dropdown_create(mode_wrapper);
     lv_dropdown_set_options(modeDropdown, "Timer\nApp start");
     lv_obj_align_to(modeDropdown, mode_label, LV_ALIGN_OUT_RIGHT_MID, 8, 0);
+    lv_obj_set_style_bg_color(modeDropdown, lv_color_background(), LV_PART_MAIN);
+    lv_obj_set_style_text_color(modeDropdown, lv_color_foreground(), LV_PART_MAIN);
     lv_obj_set_style_border_color(modeDropdown, lv_color_foreground(), LV_PART_MAIN);
+    lv_obj_set_style_border_width(modeDropdown, 1, LV_PART_MAIN);
+    lvgl::obj_set_style_list_visible(lv_dropdown_get_list(modeDropdown));
     lv_obj_set_style_border_width(modeDropdown, 1, LV_PART_MAIN);
     lv_obj_add_event_cb(modeDropdown, onModeSetCallback, LV_EVENT_VALUE_CHANGED, nullptr);
     service::screenshot::Mode mode = service->getMode();
@@ -179,9 +185,12 @@ void ScreenshotApp::createModeSettingWidgets(lv_obj_t* parent) {
     }
 
     auto* button = lv_button_create(mode_wrapper);
+    lvgl::obj_set_style_button_visible(button);
     lv_obj_align(button, LV_ALIGN_RIGHT_MID, 0, 0);
     lv_obj_add_event_cb(button, &onStartPressedCallback, LV_EVENT_SHORT_CLICKED, nullptr);
     startStopButtonLabel = lv_label_create(button);
+    lvgl::obj_set_style_text_visible(startStopButtonLabel);
+    lv_label_set_text(startStopButtonLabel, "Take screenshot");
     lv_obj_align(startStopButtonLabel, LV_ALIGN_CENTER, 0, 0);
 }
 
@@ -197,10 +206,15 @@ void ScreenshotApp::createFilePathWidgets(lv_obj_t* parent) {
     lv_obj_set_style_pad_all(label_wrapper, 0, 0);
     lv_obj_set_size(label_wrapper, 44, 36);
     auto* path_label = lv_label_create(label_wrapper);
+    lvgl::obj_set_style_text_visible(path_label);
     lv_label_set_text(path_label, "Path:");
     lv_obj_align(path_label, LV_ALIGN_LEFT_MID, 0, 0);
 
     pathTextArea = lv_textarea_create(path_wrapper);
+    lvgl::obj_set_style_text_visible(pathTextArea);
+    lv_obj_set_style_bg_color(pathTextArea, lv_color_background_darkest(), LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(pathTextArea, lv_color_foreground(), LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(pathTextArea, 1, LV_STATE_DEFAULT);
     lv_textarea_set_one_line(pathTextArea, true);
     lv_obj_set_flex_grow(pathTextArea, 1);
     if (kernel::getPlatform() == kernel::PlatformEsp) {
@@ -236,10 +250,15 @@ void ScreenshotApp::createTimerSettingsWidgets(lv_obj_t* parent) {
     lv_obj_set_style_pad_all(delay_label_wrapper, 0, 0);
     lv_obj_set_size(delay_label_wrapper, 44, 36);
     auto* delay_label = lv_label_create(delay_label_wrapper);
+    lvgl::obj_set_style_text_visible(delay_label);
     lv_label_set_text(delay_label, "Delay:");
     lv_obj_align(delay_label, LV_ALIGN_LEFT_MID, 0, 0);
 
     delayTextArea = lv_textarea_create(delay_wrapper);
+    lvgl::obj_set_style_text_visible(delayTextArea);
+    lv_obj_set_style_bg_color(delayTextArea, lv_color_background_darkest(), LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(delayTextArea, lv_color_foreground(), LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(delayTextArea, 1, LV_STATE_DEFAULT);
     lv_textarea_set_one_line(delayTextArea, true);
     lv_textarea_set_accepted_chars(delayTextArea, "0123456789");
     lv_textarea_set_text(delayTextArea, "10");
@@ -250,6 +269,7 @@ void ScreenshotApp::createTimerSettingsWidgets(lv_obj_t* parent) {
     lv_obj_set_style_pad_all(delay_unit_label_wrapper, 0, 0);
     lv_obj_set_size(delay_unit_label_wrapper, LV_SIZE_CONTENT, 36);
     auto* delay_unit_label = lv_label_create(delay_unit_label_wrapper);
+    lvgl::obj_set_style_text_visible(delay_unit_label);
     lv_obj_align(delay_unit_label, LV_ALIGN_LEFT_MID, 0, 0);
     lv_label_set_text(delay_unit_label, "seconds");
 }
@@ -268,8 +288,10 @@ void ScreenshotApp::onShow(AppContext& appContext, lv_obj_t* parent) {
     auto* wrapper = lv_obj_create(parent);
     lv_obj_set_width(wrapper, LV_PCT(100));
     lv_obj_set_flex_grow(wrapper, 1);
-    lv_obj_set_style_border_width(wrapper, 0, 0);
     lv_obj_set_flex_flow(wrapper, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_all(wrapper, 8, LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(wrapper, 0, LV_STATE_DEFAULT);
+    lvgl::obj_set_style_bg_invisible(wrapper);
 
     createModeSettingWidgets(wrapper);
     createFilePathWidgets(wrapper);
