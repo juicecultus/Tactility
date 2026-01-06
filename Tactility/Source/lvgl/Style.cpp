@@ -1,10 +1,11 @@
+#include "Tactility/lvgl/Color.h"
 #include "Tactility/lvgl/Style.h"
 
 namespace tt::lvgl {
 
 void obj_set_style_bg_blacken(lv_obj_t* obj) {
-    lv_obj_set_style_bg_color(obj, lv_color_black(), 0);
-    lv_obj_set_style_border_color(obj, lv_color_black(), 0);
+    lv_obj_set_style_bg_color(obj, lv_color_background(), 0);
+    lv_obj_set_style_border_color(obj, lv_color_background(), 0);
 }
 
 void obj_set_style_bg_invisible(lv_obj_t* obj) {

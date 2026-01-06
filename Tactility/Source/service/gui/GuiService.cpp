@@ -2,16 +2,25 @@
 
 #include <Tactility/app/AppInstance.h>
 #include <Tactility/lvgl/LvglSync.h>
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/Statusbar.h>
 #include <Tactility/service/loader/Loader.h>
 #include <Tactility/service/ServiceRegistration.h>
 #include <Tactility/Tactility.h>
+
+#include <Tactility/hal/Device.h>
+#include <Tactility/hal/display/DisplayDevice.h>
+
 
 namespace tt::service::gui {
 
 extern const ServiceManifest manifest;
 constexpr auto* TAG = "GuiService";
 using namespace loader;
+
+static std::shared_ptr<hal::display::DisplayDevice> getDisplay() {
+    return hal::findFirstDevice<hal::display::DisplayDevice>(hal::Device::Type::Display);
+}
 
 // region AppManifest
 
@@ -145,7 +154,7 @@ bool GuiService::onStart(TT_UNUSED ServiceContext& service) {
     lv_obj_set_flex_flow(vertical_container, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_all(vertical_container, 0, LV_STATE_DEFAULT);
     lv_obj_set_style_pad_gap(vertical_container, 0, LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(vertical_container, lv_color_black(), LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(vertical_container, lv_color_background(), LV_STATE_DEFAULT);
     lv_obj_set_style_border_width(vertical_container, 0, LV_STATE_DEFAULT);
     lv_obj_set_style_radius(vertical_container, 0, LV_STATE_DEFAULT);
 
@@ -159,6 +168,16 @@ bool GuiService::onStart(TT_UNUSED ServiceContext& service) {
     lv_obj_set_flex_flow(app_container, LV_FLEX_FLOW_COLUMN);
 
     appRootWidget = app_container;
+
+    // Long-press on statusbar triggers manual e-ink refresh
+    lv_obj_add_flag(statusbarWidget, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(statusbarWidget, [](lv_event_t* e) {
+        TT_LOG_I(TAG, "Long-press on statusbar detected");
+        auto display = getDisplay();
+        if (display != nullptr) {
+            display->requestRefreshHint(hal::display::DisplayDevice::RefreshHint::ManualRefresh);
+        }
+    }, LV_EVENT_LONG_PRESSED, nullptr);
 
     lvgl::unlock();
 
@@ -213,11 +232,14 @@ void GuiService::showApp(std::shared_ptr<app::AppInstance> app) {
 
     TT_LOG_I(TAG, "Showing %s", app->getManifest().appId.c_str());
     // Ensure previous app triggers onHide() logic
+    const bool hasPreviousApp = (appToRender != nullptr);
     if (appToRender != nullptr) {
         hideApp();
     }
 
     appToRender = std::move(app);
+
+    (void)hasPreviousApp;
     requestDraw();
 }
 

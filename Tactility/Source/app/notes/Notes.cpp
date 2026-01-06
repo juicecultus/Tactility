@@ -1,6 +1,7 @@
 #include <Tactility/app/AppManifest.h>
 #include <Tactility/app/fileselection/FileSelection.h>
 #include <Tactility/file/FileLock.h>
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/lvgl/LvglSync.h>
 #include <Tactility/service/loader/Loader.h>
@@ -133,7 +134,7 @@ class NotesApp final : public App {
         lv_dropdown_set_text(uiDropDownMenu, "Menu");
         lv_dropdown_set_symbol(uiDropDownMenu, LV_SYMBOL_DOWN);
         lv_dropdown_set_selected_highlight(uiDropDownMenu, false);
-        lv_obj_set_style_border_color(uiDropDownMenu, lv_color_hex(0xFAFAFA), LV_PART_MAIN);
+        lv_obj_set_style_border_color(uiDropDownMenu, lv_color_foreground(), LV_PART_MAIN);
         lv_obj_set_style_border_width(uiDropDownMenu, 1, LV_PART_MAIN);
         lv_obj_align(uiDropDownMenu, LV_ALIGN_RIGHT_MID, 0, 0);
         lv_obj_add_event_cb(uiDropDownMenu,
@@ -160,16 +161,20 @@ class NotesApp final : public App {
         lv_obj_set_width(uiNoteText, LV_PCT(100));
         lv_obj_set_height(uiNoteText, LV_PCT(86));
         lv_textarea_set_password_mode(uiNoteText, false);
-        lv_obj_set_style_bg_color(uiNoteText, lv_color_hex(0x262626), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(uiNoteText, lv_color_background(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(uiNoteText, lv_color_foreground(), LV_PART_MAIN);
         lv_textarea_set_placeholder_text(uiNoteText, "Notes...");
 
         lv_obj_t* footer = lv_obj_create(wrapper);
         lv_obj_set_flex_flow(footer, LV_FLEX_FLOW_ROW);
         lv_obj_set_flex_align(footer, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_style_bg_color(footer, lv_color_hex(0x262626), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(footer, lv_color_background_darkest(), LV_PART_MAIN);
         lv_obj_set_width(footer, LV_PCT(100));
         lv_obj_set_height(footer, LV_PCT(14));
         lv_obj_set_style_pad_all(footer, 0, LV_PART_MAIN);
+        lv_obj_set_style_border_width(footer, 1, LV_PART_MAIN);
+        lv_obj_set_style_border_color(footer, lv_color_foreground(), LV_PART_MAIN);
+        lv_obj_set_style_border_side(footer, LV_BORDER_SIDE_TOP, LV_PART_MAIN);
         lv_obj_set_style_border_width(footer, 0, 0);
         lv_obj_remove_flag(footer, LV_OBJ_FLAG_SCROLLABLE);
 

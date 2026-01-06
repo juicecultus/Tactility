@@ -4,7 +4,8 @@
 
 #ifdef CONFIG_ESP_WIFI_ENABLED
 
-#include <Tactility/app/AppManifest.h>
+#include <Tactility/app/AppContext.h>
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/Toolbar.h>
 #include <Tactility/Assets.h>
 #include <Tactility/service/espnow/EspNow.h>
@@ -106,8 +107,9 @@ public:
         lv_obj_set_flex_grow(msg_list, 1);
         lv_obj_set_width(msg_list, LV_PCT(100));
         lv_obj_set_flex_grow(msg_list, 1);
-        lv_obj_set_style_bg_color(msg_list, lv_color_hex(0x262626), 0);
+        lv_obj_set_style_bg_color(msg_list, lv_color_background(), 0);
         lv_obj_set_style_border_width(msg_list, 1, 0);
+        lv_obj_set_style_border_color(msg_list, lv_color_foreground(), 0);
         lv_obj_set_style_pad_ver(msg_list, 0, 0);
         lv_obj_set_style_pad_hor(msg_list, 4, 0);
 

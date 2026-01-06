@@ -7,6 +7,8 @@
 #include <FastEPD.h>
 #include <lvgl.h>
 
+ #include <vector>
+
 class FastEpdDisplay final : public tt::hal::display::DisplayDevice {
 public:
     struct Configuration final {
@@ -15,6 +17,13 @@ public:
         std::shared_ptr<tt::hal::touch::TouchDevice> touch;
         uint32_t busSpeedHz = 20000000;
         int rotationDegrees = 90;
+        uint32_t periodicFullRefreshPartialsActive = 0;
+        uint32_t periodicFullRefreshPartialsIdle = 0;
+        int periodicFullRefreshClearMode = CLEAR_FAST;
+        int transitionFullRefreshClearMode = CLEAR_SLOW;
+        uint32_t transitionFullRefreshTimeoutMs = 3000;
+        uint32_t periodicRefreshWarmupMs = 5000;
+        uint32_t transitionMinFlushCount = 10;
     };
 
 private:
@@ -28,6 +37,19 @@ private:
 
     FASTEPD epd;
     bool initialized = false;
+
+    uint32_t partialCount = 0;
+    uint32_t flushCountSinceTransition = 0;
+    bool transitionRefreshPending = false;
+    uint32_t lastFlushTick = 0;
+    uint32_t transitionRequestTick = 0;
+
+    bool hasSeenFullFrame = false;
+    uint32_t hasSeenFullFrameTick = 0;
+
+    int nativeWidth = 0;
+    std::vector<uint8_t> touchedNativeColumns;
+    uint32_t touchedNativeColumnCount = 0;
 
     static void flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t* px_map);
 
@@ -46,6 +68,8 @@ public:
     bool supportsLvgl() const override { return true; }
     bool startLvgl() override;
     bool stopLvgl() override;
+
+    void requestRefreshHint(RefreshHint hint) override;
 
     lv_display_t* TT_NULLABLE getLvglDisplay() const override { return lvglDisplay; }
 

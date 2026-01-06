@@ -13,6 +13,8 @@ namespace tt::lvgl {
 static int getToolbarHeight(hal::UiScale uiScale) {
     if (uiScale == hal::UiScale::Smallest) {
         return 22;
+    } else if (uiScale == hal::UiScale::Large) {
+        return 60;
     } else {
         return 40;
     }
@@ -21,6 +23,8 @@ static int getToolbarHeight(hal::UiScale uiScale) {
 static const _lv_font_t* getToolbarFont(hal::UiScale uiScale) {
     if (uiScale == hal::UiScale::Smallest) {
         return &lv_font_montserrat_14;
+    } else if (uiScale == hal::UiScale::Large) {
+        return &lv_font_montserrat_24;
     } else {
         return &lv_font_montserrat_18;
     }
@@ -103,6 +107,8 @@ lv_obj_t* toolbar_create(lv_obj_t* parent, const std::string& title) {
 
     if (ui_scale == hal::UiScale::Smallest) {
         lv_obj_set_size(toolbar->close_button, toolbar_height - 8, toolbar_height - 8);
+    } else if (ui_scale == hal::UiScale::Large) {
+        lv_obj_set_size(toolbar->close_button, toolbar_height - 12, toolbar_height - 12);
     } else {
         lv_obj_set_size(toolbar->close_button, toolbar_height - 6, toolbar_height - 6);
     }
@@ -121,6 +127,8 @@ lv_obj_t* toolbar_create(lv_obj_t* parent, const std::string& title) {
 
     if (ui_scale == hal::UiScale::Smallest) {
         lv_obj_set_style_pad_left(title_wrapper, 4, LV_STATE_DEFAULT);
+    } else if (ui_scale == hal::UiScale::Large) {
+        lv_obj_set_style_pad_left(title_wrapper, 12, LV_STATE_DEFAULT);
     } else {
         lv_obj_set_style_pad_left(title_wrapper, 8, LV_STATE_DEFAULT);
     }
@@ -180,6 +188,8 @@ lv_obj_t* toolbar_add_button_action(lv_obj_t* obj, const char* imageOrButton, bo
     auto* action_button = lv_button_create(wrapper);
     if (ui_scale == hal::UiScale::Smallest) {
         lv_obj_set_size(action_button, toolbar_height - 8, toolbar_height - 8);
+    } else if (ui_scale == hal::UiScale::Large) {
+        lv_obj_set_size(action_button, toolbar_height - 12, toolbar_height - 12);
     } else {
         lv_obj_set_size(action_button, toolbar_height - 6, toolbar_height - 6);
     }

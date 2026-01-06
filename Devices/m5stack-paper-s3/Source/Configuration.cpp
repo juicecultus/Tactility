@@ -19,6 +19,7 @@ static DeviceVector createDevices() {
 
 extern const Configuration hardwareConfiguration = {
     .initBoot = initBoot,
+    .uiScale = UiScale::Large,
     .createDevices = createDevices,
     .i2c = {
         i2c::Configuration {

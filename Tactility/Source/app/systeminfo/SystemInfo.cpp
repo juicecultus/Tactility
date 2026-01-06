@@ -151,6 +151,9 @@ static MemoryBarWidgets createMemoryBar(lv_obj_t* parent, const char* label) {
 
     if (hal::getConfiguration()->uiScale == hal::UiScale::Smallest) {
         lv_obj_set_style_pad_bottom(bottom_label, 2, LV_STATE_DEFAULT);
+    } else if (hal::getConfiguration()->uiScale == hal::UiScale::Large) {
+        lv_obj_set_style_pad_bottom(bottom_label, 20, LV_STATE_DEFAULT);
+        lv_obj_set_style_text_font(bottom_label, &lv_font_montserrat_18, LV_STATE_DEFAULT);
     } else {
         lv_obj_set_style_pad_bottom(bottom_label, 12, LV_STATE_DEFAULT);
     }

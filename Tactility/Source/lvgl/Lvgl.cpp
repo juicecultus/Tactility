@@ -61,6 +61,13 @@ void start() {
                 TT_LOG_I(TAG, "Started %s", display->getName().c_str());
                 auto lvgl_display = display->getLvglDisplay();
                 assert(lvgl_display != nullptr);
+
+                // Set light theme for e-ink
+                lv_theme_t* th = lv_theme_default_init(lvgl_display, 
+                    lv_palette_main(LV_PALETTE_BLUE), lv_palette_main(LV_PALETTE_CYAN), 
+                    false, LV_FONT_DEFAULT);
+                lv_display_set_theme(lvgl_display, th);
+
                 auto settings = settings::display::loadOrGetDefault();
                 lv_display_rotation_t rotation = settings::display::toLvglDisplayRotation(settings.orientation);
                 if (rotation != lv_display_get_rotation(lvgl_display)) {

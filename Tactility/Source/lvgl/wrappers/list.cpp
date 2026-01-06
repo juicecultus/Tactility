@@ -16,6 +16,10 @@ lv_obj_t* __wrap_lv_list_create(lv_obj_t* parent) {
         lv_obj_set_style_pad_row(list, 2, LV_STATE_DEFAULT);
         lv_obj_set_style_pad_column(list, 2, LV_STATE_DEFAULT);
         lv_obj_set_style_pad_all(list, 2, LV_STATE_DEFAULT);
+    } else if (tt::hal::getConfiguration()->uiScale == tt::hal::UiScale::Large) {
+        lv_obj_set_style_pad_row(list, 12, LV_STATE_DEFAULT);
+        lv_obj_set_style_pad_column(list, 12, LV_STATE_DEFAULT);
+        lv_obj_set_style_pad_all(list, 8, LV_STATE_DEFAULT);
     }
 
     return list;
@@ -26,6 +30,9 @@ lv_obj_t* __wrap_lv_list_add_button(lv_obj_t* list, const void* icon, const char
 
     if (tt::hal::getConfiguration()->uiScale == tt::hal::UiScale::Smallest) {
         lv_obj_set_style_pad_ver(button, 2, LV_STATE_DEFAULT);
+    } else if (tt::hal::getConfiguration()->uiScale == tt::hal::UiScale::Large) {
+        lv_obj_set_style_pad_ver(button, 12, LV_STATE_DEFAULT);
+        lv_obj_set_style_text_font(button, &lv_font_montserrat_24, LV_STATE_DEFAULT);
     }
 
     return button;

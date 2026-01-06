@@ -25,7 +25,9 @@ enum class UiScale {
     /** Ideal for very small non-touch screen devices (e.g. Waveshare S3 LCD 1.3") */
     Smallest,
     /** Nothing was changed in the LVGL UI/UX */
-    Default
+    Default,
+    /** Ideal for high-DPI displays (e.g. M5Stack Paper S3) */
+    Large
 };
 
 struct Configuration {

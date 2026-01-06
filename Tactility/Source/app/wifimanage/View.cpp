@@ -169,6 +169,8 @@ void View::updateNetworkList() {
 
     if (hal::getConfiguration()->uiScale == hal::UiScale::Smallest) {
         lv_obj_set_style_pad_ver(enable_on_boot_wrapper, 2, LV_STATE_DEFAULT);
+    } else if (hal::getConfiguration()->uiScale == hal::UiScale::Large) {
+        lv_obj_set_style_pad_ver(enable_on_boot_wrapper, 16, LV_STATE_DEFAULT);
     } else {
         lv_obj_set_style_pad_ver(enable_on_boot_wrapper, 8, LV_STATE_DEFAULT);
     }

@@ -18,6 +18,11 @@ class DisplayDevice : public Device {
 
 public:
 
+    enum class RefreshHint {
+        Transition,
+        ManualRefresh,
+    };
+
     Type getType() const override { return Type::Display; }
 
     /** Starts the internal driver */
@@ -46,6 +51,8 @@ public:
 
     virtual bool supportsDisplayDriver() const = 0;
     virtual std::shared_ptr<DisplayDriver> TT_NULLABLE getDisplayDriver() = 0;
+
+    virtual void requestRefreshHint(TT_UNUSED RefreshHint hint) {}
 };
 
 } // namespace tt::hal::display

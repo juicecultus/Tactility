@@ -8,6 +8,7 @@
 #include <Tactility/RecursiveMutex.h>
 #include <Tactility/kernel/SystemEvents.h>
 #include <Tactility/lvgl/LvglSync.h>
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/Statusbar.h>
 #include <Tactility/lvgl/Style.h>
 #include <Tactility/settings/Time.h>
@@ -158,7 +159,12 @@ lv_obj_t* statusbar_create(lv_obj_t* parent) {
 
     auto* statusbar = (Statusbar*)obj;
 
+    const auto ui_scale = hal::getConfiguration()->uiScale;
+    const int statusbar_height = (ui_scale == hal::UiScale::Large) ? 48 : 32;
+    const int icon_size = (ui_scale == hal::UiScale::Large) ? 32 : 24;
+
     lv_obj_set_width(obj, LV_PCT(100));
+    lv_obj_set_height(obj, statusbar_height);
     lv_obj_set_style_pad_ver(obj, 0, LV_STATE_DEFAULT);
     lv_obj_set_style_pad_hor(obj, 2, LV_STATE_DEFAULT);
     lv_obj_center(obj);
@@ -166,7 +172,8 @@ lv_obj_t* statusbar_create(lv_obj_t* parent) {
     lv_obj_set_flex_align(obj, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
     statusbar->time = lv_label_create(obj);
-    lv_obj_set_style_text_color(statusbar->time, lv_color_white(), LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(statusbar->time, lv_color_foreground(), LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(statusbar->time, (ui_scale == hal::UiScale::Large) ? &lv_font_montserrat_24 : &lv_font_montserrat_18, LV_STATE_DEFAULT);
     lv_obj_set_style_margin_left(statusbar->time, 4, LV_STATE_DEFAULT);
     update_time(statusbar);
 
@@ -178,9 +185,10 @@ lv_obj_t* statusbar_create(lv_obj_t* parent) {
     statusbar_data.mutex.lock(kernel::MAX_TICKS);
     for (int i = 0; i < STATUSBAR_ICON_LIMIT; ++i) {
         auto* image = lv_image_create(obj);
-        lv_obj_set_size(image, STATUSBAR_ICON_SIZE, STATUSBAR_ICON_SIZE);
+        lv_obj_set_size(image, icon_size, icon_size);
         lv_obj_set_style_pad_all(image, 0, LV_STATE_DEFAULT);
-        obj_set_style_bg_blacken(image);
+        lv_obj_set_style_image_recolor_opa(image, LV_OPA_COVER, 0);
+        lv_obj_set_style_image_recolor(image, lv_color_foreground(), 0);
         statusbar->icons[i] = image;
 
         update_icon(image, &(statusbar_data.icons[i]));

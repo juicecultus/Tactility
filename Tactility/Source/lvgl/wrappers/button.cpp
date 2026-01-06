@@ -14,6 +14,9 @@ lv_obj_t* __wrap_lv_button_create(lv_obj_t* parent) {
     if (tt::hal::getConfiguration()->uiScale == tt::hal::UiScale::Smallest) {
         lv_obj_set_style_pad_all(button, 2, LV_STATE_DEFAULT);
         lv_obj_set_style_radius(button, 3, LV_STATE_DEFAULT);
+    } else if (tt::hal::getConfiguration()->uiScale == tt::hal::UiScale::Large) {
+        lv_obj_set_style_pad_all(button, 12, LV_STATE_DEFAULT);
+        lv_obj_set_style_radius(button, 8, LV_STATE_DEFAULT);
     }
 
     return button;

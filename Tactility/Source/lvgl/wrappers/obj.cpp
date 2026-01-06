@@ -14,6 +14,8 @@ void __wrap_lv_obj_set_flex_flow(lv_obj_t* obj, lv_flex_flow_t flow) {
 
     if (tt::hal::getConfiguration()->uiScale == tt::hal::UiScale::Smallest) {
         lv_obj_set_style_pad_gap(obj, 4, LV_STATE_DEFAULT);
+    } else if (tt::hal::getConfiguration()->uiScale == tt::hal::UiScale::Large) {
+        lv_obj_set_style_pad_gap(obj, 12, LV_STATE_DEFAULT);
     }
 }
 
@@ -23,8 +25,12 @@ lv_obj_t* __wrap_lv_obj_create(lv_obj_t* parent) {
         lv_obj_set_style_pad_all(obj, 2, LV_STATE_DEFAULT);
         lv_obj_set_style_pad_gap(obj, 2, LV_STATE_DEFAULT);
         lv_obj_set_style_radius(obj, 3, LV_STATE_DEFAULT);
-        lv_obj_set_style_border_width(obj, 1, LV_STATE_DEFAULT);
+    } else if (tt::hal::getConfiguration()->uiScale == tt::hal::UiScale::Large) {
+        lv_obj_set_style_pad_all(obj, 12, LV_STATE_DEFAULT);
+        lv_obj_set_style_pad_gap(obj, 12, LV_STATE_DEFAULT);
+        lv_obj_set_style_radius(obj, 8, LV_STATE_DEFAULT);
     }
+    lv_obj_set_style_border_width(obj, 1, LV_STATE_DEFAULT);
     return obj;
 }
 

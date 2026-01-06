@@ -4,6 +4,7 @@
 #include <Tactility/app/AppPaths.h>
 #include <Tactility/app/AppRegistration.h>
 #include <Tactility/hal/power/PowerDevice.h>
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/Lvgl.h>
 #include <Tactility/service/loader/Loader.h>
 #include <Tactility/settings/BootSettings.h>
@@ -17,6 +18,8 @@ constexpr auto* TAG = "Launcher";
 static int getButtonSize(hal::UiScale scale) {
     if (scale == hal::UiScale::Smallest) {
         return 40;
+    } else if (scale == hal::UiScale::Large) {
+        return 128;
     } else {
         return 64;
     }
@@ -44,10 +47,10 @@ class LauncherApp final : public App {
 
         // Recolor handling:
         // For color builds use theme primary color
-        // For 1-bit/monochrome builds force a visible color (black)
-        #if LV_COLOR_DEPTH == 1
-        // Try forcing black recolor on monochrome builds
-        lv_obj_set_style_image_recolor(button_image, lv_color_black(), LV_STATE_DEFAULT);
+        // For 1-bit/monochrome builds or e-ink force a visible color (black)
+        #if LV_COLOR_DEPTH == 1 || defined(ESP_PLATFORM)
+        // Try forcing black recolor on monochrome/e-ink builds
+        lv_obj_set_style_image_recolor(button_image, lv_color_foreground(), LV_STATE_DEFAULT);
         lv_obj_set_style_image_recolor_opa(button_image, LV_OPA_COVER, LV_STATE_DEFAULT);
         #else
         lv_obj_set_style_image_recolor(button_image, lv_theme_get_color_primary(parent), LV_STATE_DEFAULT);
@@ -76,9 +79,9 @@ class LauncherApp final : public App {
 
         lv_obj_set_style_shadow_width(apps_button, 0, LV_STATE_DEFAULT);
 
-        lv_obj_set_style_bg_color(apps_button, lv_color_white(), LV_STATE_DEFAULT);
+        lv_obj_set_style_bg_color(apps_button, lv_color_background(), LV_STATE_DEFAULT);
         lv_obj_set_style_bg_opa(apps_button, LV_OPA_COVER, LV_STATE_DEFAULT);
-        lv_obj_set_style_border_color(apps_button, lv_color_black(), LV_STATE_DEFAULT);
+        lv_obj_set_style_border_color(apps_button, lv_color_foreground(), LV_STATE_DEFAULT);
         lv_obj_set_style_border_width(apps_button, 2, LV_STATE_DEFAULT);
 
         lv_obj_set_size(apps_button, button_size * 2, button_size);
@@ -86,8 +89,11 @@ class LauncherApp final : public App {
         auto* label = lv_label_create(apps_button);
         lv_label_set_text(label, text);
         lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
-        lv_obj_set_style_text_color(label, lv_color_black(), LV_STATE_DEFAULT);
-        lv_obj_set_style_text_font(label, uiScale == hal::UiScale::Smallest ? &lv_font_montserrat_14 : &lv_font_montserrat_18, LV_STATE_DEFAULT);
+        lv_obj_set_style_text_color(label, lv_color_foreground(), LV_STATE_DEFAULT);
+        auto font = &lv_font_montserrat_18;
+        if (uiScale == hal::UiScale::Smallest) font = &lv_font_montserrat_14;
+        else if (uiScale == hal::UiScale::Large) font = &lv_font_montserrat_24;
+        lv_obj_set_style_text_font(label, font, LV_STATE_DEFAULT);
 
         lv_obj_add_event_cb(apps_button, onAppPressed, LV_EVENT_SHORT_CLICKED, (void*)appId);
 

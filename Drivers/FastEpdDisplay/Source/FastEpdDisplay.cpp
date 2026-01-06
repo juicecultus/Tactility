@@ -14,8 +14,38 @@ FastEpdDisplay::~FastEpdDisplay() {
     stop();
 }
 
+void FastEpdDisplay::requestRefreshHint(RefreshHint hint) {
+    if (hint == RefreshHint::ManualRefresh) {
+        if (hasSeenFullFrame) {
+            // fullUpdate clears screen then renders content from pCurrent buffer
+            if (epd.fullUpdate(CLEAR_SLOW, false, nullptr) == BBEP_SUCCESS) {
+                TT_LOG_I(TAG, "Manual fullUpdate(CLEAR_SLOW) triggered");
+                partialCount = 0;
+            }
+        }
+        return;
+    }
+
+    if (hint != RefreshHint::Transition) {
+        return;
+    }
+
+    transitionRefreshPending = true;
+    flushCountSinceTransition = 0;
+    transitionRequestTick = lv_tick_get();
+
+    if (nativeWidth > 0 && touchedNativeColumns.size() == (size_t)nativeWidth) {
+        memset(touchedNativeColumns.data(), 0, (size_t)nativeWidth);
+    }
+    touchedNativeColumnCount = 0;
+}
+
 void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t* px_map) {
     auto* self = static_cast<FastEpdDisplay*>(lv_display_get_user_data(disp));
+
+    const uint32_t now_tick = lv_tick_get();
+    const bool isActive = (self->lastFlushTick != 0) && ((now_tick - self->lastFlushTick) <= 250);
+    self->lastFlushTick = now_tick;
 
     const int32_t width = area->x2 - area->x1 + 1;
 
@@ -58,6 +88,94 @@ void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t
 
     if (start_line <= end_line) {
         self->epd.partialUpdate(false, start_line, end_line);
+        self->partialCount++;
+
+        if (!self->hasSeenFullFrame) {
+            if (self->nativeWidth <= 0 || self->nativeWidth != native_width || self->touchedNativeColumns.size() != (size_t)native_width) {
+                self->nativeWidth = native_width;
+                self->touchedNativeColumns.assign((size_t)native_width, 0);
+                self->touchedNativeColumnCount = 0;
+            }
+
+            int start_col = (int)area->y1;
+            int end_col = (int)area->y2;
+            if (start_col < 0) start_col = 0;
+            if (end_col >= self->nativeWidth) end_col = self->nativeWidth - 1;
+            if (start_col <= end_col) {
+                for (int col = start_col; col <= end_col; col++) {
+                    if (self->touchedNativeColumns[(size_t)col] == 0) {
+                        self->touchedNativeColumns[(size_t)col] = 1;
+                        self->touchedNativeColumnCount++;
+                    }
+                }
+            }
+
+            if (self->nativeWidth > 0 && self->touchedNativeColumnCount >= (uint32_t)self->nativeWidth) {
+                self->hasSeenFullFrame = true;
+                self->hasSeenFullFrameTick = now_tick;
+                self->partialCount = 0;
+                TT_LOG_I(TAG, "hasSeenFullFrame=true, partialCount reset");
+            }
+        }
+
+        if (self->transitionRefreshPending) {
+            if (self->nativeWidth <= 0) {
+                self->nativeWidth = native_width;
+                self->touchedNativeColumns.assign((size_t)native_width, 0);
+            }
+
+            self->flushCountSinceTransition++;
+
+            int start_col = (int)area->y1;
+            int end_col = (int)area->y2;
+            if (start_col < 0) start_col = 0;
+            if (end_col >= self->nativeWidth) end_col = self->nativeWidth - 1;
+            if (start_col <= end_col && self->touchedNativeColumns.size() == (size_t)self->nativeWidth) {
+                for (int col = start_col; col <= end_col; col++) {
+                    if (self->touchedNativeColumns[(size_t)col] == 0) {
+                        self->touchedNativeColumns[(size_t)col] = 1;
+                        self->touchedNativeColumnCount++;
+                    }
+                }
+            }
+        }
+    }
+
+    if (self->transitionRefreshPending) {
+        const bool hasMinFlushes = self->flushCountSinceTransition >= self->configuration.transitionMinFlushCount;
+        const bool transitionHasFullCoverage =
+            (self->nativeWidth > 0) &&
+            (self->touchedNativeColumnCount >= (uint32_t)self->nativeWidth);
+
+        if (hasMinFlushes && transitionHasFullCoverage) {
+            self->transitionRefreshPending = false;
+            self->partialCount = 0;
+            TT_LOG_I(TAG, "fullUpdate(transition) triggered after %lu flushes", (unsigned long)self->flushCountSinceTransition);
+            if (self->epd.fullUpdate(self->configuration.transitionFullRefreshClearMode, false, nullptr) != BBEP_SUCCESS) {
+                TT_LOG_W(TAG, "FastEPD fullUpdate(transition) failed");
+            }
+        } else if (
+            (self->configuration.transitionFullRefreshTimeoutMs > 0) &&
+            ((now_tick - self->transitionRequestTick) > self->configuration.transitionFullRefreshTimeoutMs)
+        ) {
+            self->transitionRefreshPending = false;
+            TT_LOG_I(TAG, "Transition refresh cancelled (timeout, flushes=%lu)", (unsigned long)self->flushCountSinceTransition);
+        }
+    } else {
+        const uint32_t periodicThreshold = isActive
+            ? self->configuration.periodicFullRefreshPartialsActive
+            : self->configuration.periodicFullRefreshPartialsIdle;
+
+        const bool warmupComplete = (self->configuration.periodicRefreshWarmupMs == 0) ||
+            ((now_tick - self->hasSeenFullFrameTick) >= self->configuration.periodicRefreshWarmupMs);
+
+        if (self->hasSeenFullFrame && warmupComplete && periodicThreshold > 0 && self->partialCount >= periodicThreshold) {
+            self->partialCount = 0;
+            TT_LOG_I(TAG, "fullUpdate(periodic) triggered, threshold=%lu", (unsigned long)periodicThreshold);
+            if (self->epd.fullUpdate(self->configuration.periodicFullRefreshClearMode, false, nullptr) != BBEP_SUCCESS) {
+                TT_LOG_W(TAG, "FastEPD fullUpdate(periodic) failed");
+            }
+        }
     }
 
     lv_display_flush_ready(disp);
@@ -79,9 +197,21 @@ bool FastEpdDisplay::start() {
         return false;
     }
 
+    nativeWidth = epd.width();
+    touchedNativeColumns.assign((size_t)nativeWidth, 0);
+    touchedNativeColumnCount = 0;
+    partialCount = 0;
+    flushCountSinceTransition = 0;
+    transitionRefreshPending = false;
+    lastFlushTick = 0;
+    transitionRequestTick = 0;
+    hasSeenFullFrame = false;
+    hasSeenFullFrameTick = 0;
+
     // Keep FastEPD at rotation 0. LVGL-to-native mapping is handled in flush_cb.
 
-    // Ensure previous/current buffers are in sync and the panel starts from a known state.
+    // Ensure previous/current buffers are in sync so partialUpdate diffs work correctly.
+    // Do NOT call fullUpdate here - let LVGL draw first, then periodic/transition refresh will clean up.
     if (epd.einkPower(1) != BBEP_SUCCESS) {
         TT_LOG_W(TAG, "FastEPD einkPower(1) failed");
     } else {
@@ -94,10 +224,6 @@ bool FastEpdDisplay::start() {
 
         if (epd.currentBuffer() && epd.previousBuffer()) {
             memcpy(epd.previousBuffer(), epd.currentBuffer(), plane_size);
-        }
-
-        if (epd.fullUpdate(CLEAR_FAST, false, nullptr) != BBEP_SUCCESS) {
-            TT_LOG_W(TAG, "FastEPD fullUpdate failed");
         }
     }
 

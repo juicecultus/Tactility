@@ -5,6 +5,7 @@
 #include <Tactility/app/crashdiagnostics/QrHelpers.h>
 #include <Tactility/app/crashdiagnostics/QrUrl.h>
 #include <Tactility/app/launcher/Launcher.h>
+#include <Tactility/lvgl/Color.h>
 #include <Tactility/lvgl/Statusbar.h>
 #include <Tactility/service/loader/Loader.h>
 
@@ -93,7 +94,7 @@ public:
         auto* canvas = lv_canvas_create(parent);
         lv_obj_set_size(canvas, pixel_size * qrcode.size, pixel_size * qrcode.size);
         lv_obj_align(canvas, LV_ALIGN_CENTER, 0, 0);
-        lv_canvas_fill_bg(canvas, lv_color_black(), LV_OPA_COVER);
+        lv_canvas_fill_bg(canvas, lv_color_background(), LV_OPA_COVER);
         lv_obj_set_content_height(canvas, qrcode.size * pixel_size);
         lv_obj_set_content_width(canvas, qrcode.size * pixel_size);
 
@@ -110,7 +111,7 @@ public:
         for (uint8_t y = 0; y < qrcode.size; y++) {
             for (uint8_t x = 0; x < qrcode.size; x++) {
                 bool colored = qrcode_getModule(&qrcode, x, y);
-                auto color = colored ? lv_color_white() : lv_color_black();
+                auto color = colored ? lv_color_foreground() : lv_color_background();
                 int32_t pos_x = x * pixel_size;
                 int32_t pos_y = y * pixel_size;
                 for (int px = 0; px < pixel_size; px++) {
