@@ -19,6 +19,7 @@ if (DEFINED ENV{ESP_IDF_VERSION})
         esp-tls
         esp_lvgl_port
         esp_wifi
+        esp_rom
         esp_driver_uart
         esp_driver_gpio
         esp_driver_spi

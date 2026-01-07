@@ -79,6 +79,7 @@ namespace app {
 #endif
     namespace development { extern const AppManifest manifest; }
     namespace display { extern const AppManifest manifest; }
+    namespace epubreader { extern const AppManifest manifest; }
     namespace files { extern const AppManifest manifest; }
     namespace fileselection { extern const AppManifest manifest; }
     namespace gpssettings { extern const AppManifest manifest; }
@@ -126,6 +127,7 @@ static void registerInternalApps() {
     addAppManifest(app::applist::manifest);
     addAppManifest(app::appsettings::manifest);
     addAppManifest(app::display::manifest);
+    addAppManifest(app::epubreader::manifest);
     addAppManifest(app::files::manifest);
     addAppManifest(app::fileselection::manifest);
     addAppManifest(app::imageviewer::manifest);

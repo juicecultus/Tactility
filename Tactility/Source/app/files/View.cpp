@@ -5,6 +5,7 @@
 #include <Tactility/file/FileLock.h>
 #include <Tactility/app/alertdialog/AlertDialog.h>
 #include <Tactility/app/imageviewer/ImageViewer.h>
+#include <Tactility/app/epubreader/EpubReader.h>
 #include <Tactility/app/inputdialog/InputDialog.h>
 #include <Tactility/app/notes/Notes.h>
 #include <Tactility/app/ElfApp.h>
@@ -109,6 +110,8 @@ void View::viewFile(const std::string& path, const std::string& filename) {
 #endif
     } else if (isSupportedImageFile(filename)) {
         imageviewer::start(processed_filepath);
+    } else if (string::lowercase(filename).ends_with(".epub")) {
+        epubreader::start(processed_filepath);
     } else if (isSupportedTextFile(filename)) {
         if (kernel::getPlatform() == kernel::PlatformEsp) {
             notes::start(processed_filepath);

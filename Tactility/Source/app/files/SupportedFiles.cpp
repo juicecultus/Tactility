@@ -23,7 +23,8 @@ bool isSupportedTextFile(const std::string& filename) {
         filename_lower.ends_with(".yml") ||
         filename_lower.ends_with(".lua") ||
         filename_lower.ends_with(".js") ||
-        filename_lower.ends_with(".properties");
+        filename_lower.ends_with(".properties") ||
+        filename_lower.ends_with(".epub");
 }
 
 } // namespace tt::app::filebrowser
