@@ -69,7 +69,7 @@ void WifiManage::requestViewUpdate() {
         return;
     }
 
-    if (lvgl::lock(0)) {
+    if (lvgl::lock(50)) {
         lock();
         if (isViewEnabled) {
             view.update();
@@ -77,7 +77,7 @@ void WifiManage::requestViewUpdate() {
         unlock();
         lvgl::unlock();
     } else {
-        TT_LOG_E(TAG, LOG_MESSAGE_MUTEX_LOCK_FAILED_FMT, "LVGL");
+        TT_LOG_W(TAG, "requestViewUpdate: LVGL lock timeout, skipping update");
     }
 }
 
@@ -119,7 +119,7 @@ void WifiManage::onShow(AppContext& app, lv_obj_t* parent) {
     state.updateApRecords();
 
     // View update
-    if (lvgl::lock(0)) {
+    if (lvgl::lock(100)) {
         lock();
         isViewEnabled = true;
         state.setConnectSsid("Connected"); // TODO update with proper SSID
@@ -128,7 +128,7 @@ void WifiManage::onShow(AppContext& app, lv_obj_t* parent) {
         unlock();
         lvgl::unlock();
     } else {
-        TT_LOG_E(TAG, LOG_MESSAGE_MUTEX_LOCK_FAILED_FMT, "LVGL");
+        TT_LOG_E(TAG, "onShow: LVGL lock timeout");
     }
 
     service::wifi::RadioState radio_state = service::wifi::getRadioState();

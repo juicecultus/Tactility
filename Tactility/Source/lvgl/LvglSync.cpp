@@ -1,10 +1,10 @@
 #include "Tactility/lvgl/LvglSync.h"
 
-#include <Tactility/Mutex.h>
+#include <Tactility/RecursiveMutex.h>
 
 namespace tt::lvgl {
 
-static Mutex lockMutex;
+static RecursiveMutex lockMutex;
 
 static bool defaultLock(uint32_t timeoutMillis) {
     return lockMutex.lock(timeoutMillis);

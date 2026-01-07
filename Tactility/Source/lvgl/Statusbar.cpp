@@ -112,7 +112,7 @@ static void statusbar_pubsub_event(Statusbar* statusbar) {
 }
 
 static void onTimeChanged(TT_UNUSED kernel::SystemEvent event) {
-    if (statusbar_data.mutex.lock()) {
+    if (statusbar_data.mutex.lock(10 / portTICK_PERIOD_MS)) {
         statusbar_data.time_update_timer->reset(5);
         statusbar_data.mutex.unlock();
     }
@@ -227,7 +227,10 @@ static void statusbar_event(TT_UNUSED const lv_obj_class_t* class_p, lv_event_t*
 }
 
 int8_t statusbar_icon_add(const std::string& image, bool visible) {
-    statusbar_data.mutex.lock();
+    if (!statusbar_data.mutex.lock(50 / portTICK_PERIOD_MS)) {
+        TT_LOG_W(TAG, "statusbar_icon_add: lock timeout");
+        return -1;
+    }
     int8_t result = -1;
     for (int8_t i = 0; i < STATUSBAR_ICON_LIMIT; ++i) {
         if (!statusbar_data.icons[i].claimed) {
@@ -251,35 +254,38 @@ int8_t statusbar_icon_add() {
 void statusbar_icon_remove(int8_t id) {
     TT_LOG_D(TAG, "id %d: remove", id);
     tt_check(id >= 0 && id < STATUSBAR_ICON_LIMIT);
-    statusbar_data.mutex.lock();
-    StatusbarIcon* icon = &statusbar_data.icons[id];
-    icon->claimed = false;
-    icon->visible = false;
-    icon->image = "";
-    statusbar_data.mutex.unlock();
-    statusbar_data.pubsub->publish(nullptr);
+    if (statusbar_data.mutex.lock(50 / portTICK_PERIOD_MS)) {
+        StatusbarIcon* icon = &statusbar_data.icons[id];
+        icon->claimed = false;
+        icon->visible = false;
+        icon->image = "";
+        statusbar_data.mutex.unlock();
+        statusbar_data.pubsub->publish(nullptr);
+    }
 }
 
 void statusbar_icon_set_image(int8_t id, const std::string& image) {
     TT_LOG_D(TAG, "id %d: set image %s", id, image.empty() ? "(none)" : image.c_str());
     tt_check(id >= 0 && id < STATUSBAR_ICON_LIMIT);
-    statusbar_data.mutex.lock();
-    StatusbarIcon* icon = &statusbar_data.icons[id];
-    tt_check(icon->claimed);
-    icon->image = image;
-    statusbar_data.mutex.unlock();
-    statusbar_data.pubsub->publish(nullptr);
+    if (statusbar_data.mutex.lock(50 / portTICK_PERIOD_MS)) {
+        StatusbarIcon* icon = &statusbar_data.icons[id];
+        tt_check(icon->claimed);
+        icon->image = image;
+        statusbar_data.mutex.unlock();
+        statusbar_data.pubsub->publish(nullptr);
+    }
 }
 
 void statusbar_icon_set_visibility(int8_t id, bool visible) {
     TT_LOG_D(TAG, "id %d: set visibility %d", id, visible);
     tt_check(id >= 0 && id < STATUSBAR_ICON_LIMIT);
-    statusbar_data.mutex.lock();
-    StatusbarIcon* icon = &statusbar_data.icons[id];
-    tt_check(icon->claimed);
-    icon->visible = visible;
-    statusbar_data.mutex.unlock();
-    statusbar_data.pubsub->publish(nullptr);
+    if (statusbar_data.mutex.lock(50 / portTICK_PERIOD_MS)) {
+        StatusbarIcon* icon = &statusbar_data.icons[id];
+        tt_check(icon->claimed);
+        icon->visible = visible;
+        statusbar_data.mutex.unlock();
+        statusbar_data.pubsub->publish(nullptr);
+    }
 }
 
 } // namespace

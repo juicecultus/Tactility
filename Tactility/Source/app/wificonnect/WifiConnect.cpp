@@ -1,6 +1,7 @@
 #include <Tactility/app/wificonnect/WifiConnect.h>
 
 #include <Tactility/app/AppContext.h>
+#include <Tactility/Tactility.h>
 #include <Tactility/service/loader/Loader.h>
 #include <Tactility/service/wifi/Wifi.h>
 #include <Tactility/lvgl/LvglSync.h>
@@ -43,8 +44,10 @@ void WifiConnect::onWifiEvent(service::wifi::WifiEvent event) {
 }
 
 WifiConnect::WifiConnect() {
-    wifiSubscription = service::wifi::getPubsub()->subscribe([this](auto event)  {
-        onWifiEvent(event);
+    wifiSubscription = service::wifi::getPubsub()->subscribe([this](auto event) {
+        getMainDispatcher().dispatch([this, event] {
+            onWifiEvent(event);
+        });
     });
 
     bindings = (Bindings) {

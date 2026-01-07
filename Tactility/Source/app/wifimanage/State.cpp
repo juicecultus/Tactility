@@ -3,51 +3,62 @@
 namespace tt::app::wifimanage {
 
 void State::setScanning(bool isScanning) {
-    mutex.lock();
-    scanning = isScanning;
-    scannedAfterRadioOn |= isScanning;
-    mutex.unlock();
+    if (mutex.lock(10 / portTICK_PERIOD_MS)) {
+        scanning = isScanning;
+        scannedAfterRadioOn |= isScanning;
+        mutex.unlock();
+    }
 }
 
 void State::setRadioState(service::wifi::RadioState state) {
-    mutex.lock();
-    radioState = state;
-    if (radioState == service::wifi::RadioState::Off) {
-        scannedAfterRadioOn = false;
+    if (mutex.lock(10 / portTICK_PERIOD_MS)) {
+        radioState = state;
+        if (radioState == service::wifi::RadioState::Off) {
+            scannedAfterRadioOn = false;
+        }
+        mutex.unlock();
     }
-    mutex.unlock();
 }
 
 service::wifi::RadioState State::getRadioState() const {
-    mutex.lock();
-    auto result = radioState;
-    mutex.unlock();
-    return result;
+    if (mutex.lock(10 / portTICK_PERIOD_MS)) {
+        auto result = radioState;
+        mutex.unlock();
+        return result;
+    }
+    return service::wifi::RadioState::Off;
 }
 
 bool State::isScanning() const {
-    mutex.lock();
-    bool result = scanning;
-    mutex.unlock();
-    return result;
+    if (mutex.lock(10 / portTICK_PERIOD_MS)) {
+        bool result = scanning;
+        mutex.unlock();
+        return result;
+    }
+    return false;
 }
 
 void State::updateApRecords() {
-    mutex.lock();
-    apRecords = service::wifi::getScanResults();
-    mutex.unlock();
+    if (mutex.lock(10 / portTICK_PERIOD_MS)) {
+        apRecords = service::wifi::getScanResults();
+        mutex.unlock();
+    }
 }
 
 void State::setConnectSsid(const std::string& ssid) {
-    mutex.lock();
-    connectSsid = ssid;
-    mutex.unlock();
+    if (mutex.lock(10 / portTICK_PERIOD_MS)) {
+        connectSsid = ssid;
+        mutex.unlock();
+    }
 }
 
 std::string State::getConnectSsid() const {
-    mutex.lock();
-    auto result = connectSsid;
-    return result;
+    if (mutex.lock(10 / portTICK_PERIOD_MS)) {
+        auto result = connectSsid;
+        mutex.unlock();
+        return result;
+    }
+    return "";
 }
 
 } // namespace

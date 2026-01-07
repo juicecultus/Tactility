@@ -160,79 +160,77 @@ class StatusbarService final : public Service {
         mutex.unlock();
     }
 
-    void updateGpsIcon() {
-        auto gps_state = gps::findGpsService()->getState();
-        bool show_icon = (gps_state == gps::State::OnPending) || (gps_state == gps::State::On);
-        if (gps_last_state != show_icon) {
-            if (show_icon) {
-                auto icon_path = "A:" + paths->getAssetsPath(STATUSBAR_ICON_GPS);
-                lvgl::statusbar_icon_set_image(gps_icon_id, icon_path);
-                lvgl::statusbar_icon_set_visibility(gps_icon_id, true);
-            } else {
-                lvgl::statusbar_icon_set_visibility(gps_icon_id, false);
-            }
-            gps_last_state = show_icon;
+    void update() {
+        if (!lvgl::isStarted()) {
+            return;
         }
-    }
 
-    void updateWifiIcon() {
+        // Fetch states BEFORE acquiring LVGL lock to avoid deadlocks (AB-BA)
+        // Services might be holding their own mutexes while waiting for LVGL lock.
         wifi::RadioState radio_state = wifi::getRadioState();
         bool is_secure = wifi::isConnectionSecure();
-        const char* desired_icon = getWifiStatusIcon(radio_state, is_secure);
-        if (wifi_last_icon != desired_icon) {
-            if (desired_icon != nullptr) {
-                auto icon_path = "A:" + paths->getAssetsPath(desired_icon);
-                lvgl::statusbar_icon_set_image(wifi_icon_id, icon_path);
-                lvgl::statusbar_icon_set_visibility(wifi_icon_id, true);
-            } else {
-                lvgl::statusbar_icon_set_visibility(wifi_icon_id, false);
-            }
-            wifi_last_icon = desired_icon;
-        }
-    }
-
-    void updatePowerStatusIcon() {
-        const char* desired_icon = getPowerStatusIcon();
-        if (power_last_icon != desired_icon) {
-            if (desired_icon != nullptr) {
-                auto icon_path = "A:" + paths->getAssetsPath(desired_icon);
-                lvgl::statusbar_icon_set_image(power_icon_id, icon_path);
-                lvgl::statusbar_icon_set_visibility(power_icon_id, true);
-            } else {
-                lvgl::statusbar_icon_set_visibility(power_icon_id, false);
-            }
-            power_last_icon = desired_icon;
-        }
-    }
-
-    void updateSdCardIcon() {
+        
         auto sdcards = hal::findDevices<hal::sdcard::SdCardDevice>(hal::Device::Type::SdCard);
-        // TODO: Support multiple SD cards
-        auto sdcard = sdcards.empty() ? nullptr : sdcards[0];
+        std::shared_ptr<hal::sdcard::SdCardDevice> sdcard = sdcards.empty() ? nullptr : sdcards[0];
+        hal::sdcard::SdCardDevice::State sd_state = hal::sdcard::SdCardDevice::State::Unmounted;
         if (sdcard != nullptr) {
-            auto state = sdcard->getState(50 / portTICK_PERIOD_MS);
-            if (state != hal::sdcard::SdCardDevice::State::Timeout) {
-                auto* desired_icon = getSdCardStatusIcon(state);
-                if (sdcard_last_icon != desired_icon) {
-                    auto icon_path = "A:" + paths->getAssetsPath(desired_icon);
+            sd_state = sdcard->getState(50 / portTICK_PERIOD_MS);
+        }
+
+        const char* power_icon = getPowerStatusIcon();
+        gps::State gps_state = gps::findGpsService()->getState();
+
+        if (lvgl::lock(100)) {
+            // Update GPS
+            bool show_gps = (gps_state == gps::State::OnPending) || (gps_state == gps::State::On);
+            if (gps_last_state != show_gps) {
+                if (show_gps) {
+                    auto icon_path = "A:" + paths->getAssetsPath(STATUSBAR_ICON_GPS);
+                    lvgl::statusbar_icon_set_image(gps_icon_id, icon_path);
+                    lvgl::statusbar_icon_set_visibility(gps_icon_id, true);
+                } else {
+                    lvgl::statusbar_icon_set_visibility(gps_icon_id, false);
+                }
+                gps_last_state = show_gps;
+            }
+
+            // Update Wifi
+            const char* desired_wifi_icon = getWifiStatusIcon(radio_state, is_secure);
+            if (wifi_last_icon != desired_wifi_icon) {
+                if (desired_wifi_icon != nullptr) {
+                    auto icon_path = "A:" + paths->getAssetsPath(desired_wifi_icon);
+                    lvgl::statusbar_icon_set_image(wifi_icon_id, icon_path);
+                    lvgl::statusbar_icon_set_visibility(wifi_icon_id, true);
+                } else {
+                    lvgl::statusbar_icon_set_visibility(wifi_icon_id, false);
+                }
+                wifi_last_icon = desired_wifi_icon;
+            }
+
+            // Update SD Card
+            if (sdcard != nullptr && sd_state != hal::sdcard::SdCardDevice::State::Timeout) {
+                auto* desired_sd_icon = getSdCardStatusIcon(sd_state);
+                if (sdcard_last_icon != desired_sd_icon) {
+                    auto icon_path = "A:" + paths->getAssetsPath(desired_sd_icon);
                     lvgl::statusbar_icon_set_image(sdcard_icon_id, icon_path);
                     lvgl::statusbar_icon_set_visibility(sdcard_icon_id, true);
-                    sdcard_last_icon = desired_icon;
+                    sdcard_last_icon = desired_sd_icon;
                 }
             }
-            // TODO: Consider tracking how long the SD card has been in unknown status and then show error
-        }
-    }
 
-    void update() {
-        if (lvgl::isStarted()) {
-            if (lvgl::lock(100)) {
-                updateGpsIcon();
-                updateWifiIcon();
-                updateSdCardIcon();
-                updatePowerStatusIcon();
-                lvgl::unlock();
+            // Update Power
+            if (power_last_icon != power_icon) {
+                if (power_icon != nullptr) {
+                    auto icon_path = "A:" + paths->getAssetsPath(power_icon);
+                    lvgl::statusbar_icon_set_image(power_icon_id, icon_path);
+                    lvgl::statusbar_icon_set_visibility(power_icon_id, true);
+                } else {
+                    lvgl::statusbar_icon_set_visibility(power_icon_id, false);
+                }
+                power_last_icon = power_icon;
             }
+
+            lvgl::unlock();
         }
     }
 

@@ -21,6 +21,7 @@
 #include <lwip/esp_netif_net_stack.h>
 #include <esp_heap_caps.h>
 #include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <atomic>
 #include <cstring>
 #include <sys/cdefs.h>
@@ -52,6 +53,10 @@ class Wifi {
 
 public:
 
+    std::atomic<bool> auto_connect_in_progress = false;
+    std::atomic<bool> pause_auto_connect = false; // Pause when manually disconnecting until manually connecting again
+
+
     /** @brief Locking mechanism for modifying the Wifi instance */
     RecursiveMutex radioMutex;
     RecursiveMutex dataMutex;
@@ -75,61 +80,68 @@ public:
     esp_event_handler_instance_t event_handler_got_ip = nullptr;
     EventGroup connection_wait_flags;
     settings::WifiApSettings connection_target;
-    bool pause_auto_connect = false; // Pause when manually disconnecting until manually connecting again
     bool connection_target_remember = false; // Whether to store the connection_target on successful connection or not
     esp_netif_ip_info_t ip_info;
     kernel::SystemEventSubscription bootEventSubscription = kernel::NoSystemEventSubscription;
 
     RadioState getRadioState() const {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        // TODO: Handle lock failure
-        return radio_state;
+        if (lock.lock(10 / portTICK_PERIOD_MS)) {
+            return radio_state;
+        }
+        return RadioState::Off;
     }
 
     void setRadioState(RadioState newState) {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        // TODO: Handle lock failure
-        radio_state = newState;
+        if (lock.lock(10 / portTICK_PERIOD_MS)) {
+            radio_state = newState;
+        }
     }
 
     bool isScanning() const {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        // TODO: Handle lock failure
-        return scan_active;
+        if (lock.lock(10 / portTICK_PERIOD_MS)) {
+            return scan_active;
+        }
+        return false;
     }
 
     void setScanning(bool newState) {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        // TODO: Handle lock failure
-        scan_active = newState;
+        if (lock.lock(10 / portTICK_PERIOD_MS)) {
+            scan_active = newState;
+        }
     }
 
     bool isScanActive() const {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        return scan_active;
+        if (lock.lock(10 / portTICK_PERIOD_MS)) {
+            return scan_active;
+        }
+        return false;
     }
 
     void setScanActive(bool newState) {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        scan_active = newState;
+        if (lock.lock(10 / portTICK_PERIOD_MS)) {
+            scan_active = newState;
+        }
     }
 
     bool isSecureConnection() const {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        return secure_connection;
+        if (lock.lock(10 / portTICK_PERIOD_MS)) {
+            return secure_connection;
+        }
+        return false;
     }
 
     void setSecureConnection(bool newState) {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        secure_connection = newState;
+        if (lock.lock(10 / portTICK_PERIOD_MS)) {
+            secure_connection = newState;
+        }
     }
 };
 
@@ -298,8 +310,10 @@ std::vector<ApRecord> getScanResults() {
         uint16_t i = 0;
         for (; i < wifi->scan_list_count; ++i) {
             const auto& scanned_item = wifi->scan_list[i];
+            char ssid[sizeof(scanned_item.ssid) + 1] = { 0 };
+            memcpy(ssid, scanned_item.ssid, sizeof(scanned_item.ssid));
             records.push_back((ApRecord) {
-                .ssid = reinterpret_cast<const char*>(scanned_item.ssid),
+                .ssid = ssid,
                 .rssi = scanned_item.rssi,
                 .channel = scanned_item.primary,
                 .auth_mode = scanned_item.authmode
@@ -428,8 +442,10 @@ static bool copy_scan_list(std::shared_ptr<Wifi> wifi) {
         TT_LOG_I(TAG, "Scanned %u APs. Showing %u:", record_count, safe_record_count);
         for (uint16_t i = 0; i < safe_record_count; i++) {
             wifi_ap_record_t* record = &wifi->scan_list[i];
+            char ssid[sizeof(record->ssid) + 1] = { 0 };
+            memcpy(ssid, record->ssid, sizeof(record->ssid));
             TT_LOG_I(TAG, " - SSID %s, RSSI %d, channel %d, BSSID %02X%02X%02X%02X%02X%02X",
-                record->ssid,
+                ssid,
                 record->rssi,
                 record->primary,
                 record->bssid[0],
@@ -449,20 +465,32 @@ static bool copy_scan_list(std::shared_ptr<Wifi> wifi) {
 
 static bool find_auto_connect_ap(std::shared_ptr<Wifi> wifi, settings::WifiApSettings& settings) {
     TT_LOG_I(TAG, "find_auto_connect_ap()");
-    auto lock = wifi->dataMutex.asScopedLock();
-    if (lock.lock(10 / portTICK_PERIOD_MS)) {
-        for (int i = 0; i < wifi->scan_list_count; ++i) {
-            auto ssid = reinterpret_cast<const char*>(wifi->scan_list[i].ssid);
-            if (settings::contains(ssid)) {
-                static_assert(sizeof(wifi->scan_list[i].ssid) == (TT_WIFI_SSID_LIMIT + 1), "SSID size mismatch");
-                if (settings::load(ssid, settings)) {
-                    if (settings.autoConnect) {
-                        return true;
-                    }
-                } else {
-                    TT_LOG_E(TAG, "Failed to load credentials for ssid %s", ssid);
+    
+    // Copy scan results to a local vector to avoid holding dataMutex during file I/O
+    std::vector<std::string> ssids;
+    {
+        auto lock = wifi->dataMutex.asScopedLock();
+        if (lock.lock(50 / portTICK_PERIOD_MS)) {
+            for (int i = 0; i < wifi->scan_list_count; ++i) {
+                char ssid[sizeof(wifi->scan_list[i].ssid) + 1] = { 0 };
+                memcpy(ssid, wifi->scan_list[i].ssid, sizeof(wifi->scan_list[i].ssid));
+                ssids.push_back(ssid);
+            }
+        } else {
+            TT_LOG_E(TAG, "find_auto_connect_ap: failed to lock dataMutex");
+            return false;
+        }
+    }
+
+    // Now check for known APs WITHOUT holding dataMutex
+    for (const auto& ssid : ssids) {
+        if (settings::contains(ssid)) {
+            if (settings::load(ssid, settings)) {
+                if (settings.autoConnect) {
+                    return true;
                 }
-                break;
+            } else {
+                TT_LOG_E(TAG, "Failed to load credentials for ssid %s", ssid.c_str());
             }
         }
     }
@@ -470,16 +498,38 @@ static bool find_auto_connect_ap(std::shared_ptr<Wifi> wifi, settings::WifiApSet
     return false;
 }
 
+static void auto_connect_task(void* pvParameters) {
+    auto wifi = *static_cast<std::shared_ptr<Wifi>*>(pvParameters);
+    delete static_cast<std::shared_ptr<Wifi>*>(pvParameters);
+
+    TT_LOG_I(TAG, "auto_connect_task: Checking for known networks");
+    
+    settings::WifiApSettings settings;
+    if (find_auto_connect_ap(wifi, settings)) {
+        TT_LOG_I(TAG, "auto_connect_task: Found %s, connecting...", settings.ssid.c_str());
+        connect(settings, false);
+        // Reset pause_auto_connect (this is safe because it's atomic)
+        wifi->pause_auto_connect = false; 
+    }
+    
+    wifi->auto_connect_in_progress = false;
+    vTaskDelete(NULL);
+}
+
 static void dispatchAutoConnect(std::shared_ptr<Wifi> wifi) {
     TT_LOG_I(TAG, "dispatchAutoConnect()");
 
-    settings::WifiApSettings settings;
-    if (find_auto_connect_ap(wifi, settings)) {
-        TT_LOG_I(TAG, "Auto-connecting to %s", settings.ssid.c_str());
-        connect(settings, false);
-        // TODO: We currently have to manually reset it because connect() sets it.
-        // connect() assumes it's only being called by the user and not internally, so it disables auto-connect
-        wifi->pause_auto_connect = false;
+    if (wifi->auto_connect_in_progress.exchange(true)) {
+        TT_LOG_I(TAG, "Auto-connect already in progress, skipping");
+        return;
+    }
+
+    auto* wifi_ptr = new std::shared_ptr<Wifi>(wifi);
+    BaseType_t res = xTaskCreate(auto_connect_task, "wifi_autoconnect", 4096, wifi_ptr, static_cast<UBaseType_t>(Thread::Priority::Low), NULL);
+    if (res != pdPASS) {
+        TT_LOG_E(TAG, "Failed to create auto-connect task");
+        delete wifi_ptr;
+        wifi->auto_connect_in_progress = false;
     }
 }
 
@@ -504,28 +554,54 @@ static void eventHandler(TT_UNUSED void* arg, esp_event_base_t event_base, int32
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
         TT_LOG_I(TAG, "eventHandler: disconnected");
         clearIp();
-        switch (wifi->getRadioState()) {
+        auto state = wifi->getRadioState();
+        switch (state) {
             case RadioState::ConnectionPending:
+                // Connection failed
+                wifi->setRadioState(RadioState::On);
+                publish_event(wifi, WifiEvent::ConnectionFailed);
                 wifi->connection_wait_flags.set(WIFI_FAIL_BIT);
                 break;
             case RadioState::On:
+            case RadioState::ConnectionActive:
                 // Ensure we can reconnect again
                 wifi->pause_auto_connect = false;
+                wifi->setRadioState(RadioState::On);
+                publish_event(wifi, WifiEvent::Disconnected);
                 break;
             default:
+                wifi->setRadioState(RadioState::On);
                 break;
         }
-        wifi->setRadioState(RadioState::On);
-        publish_event(wifi, WifiEvent::Disconnected);
         kernel::publishSystemEvent(kernel::SystemEvent::NetworkDisconnected);
     } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
         auto* event = static_cast<ip_event_got_ip_t*>(event_data);
         memcpy(&wifi->ip_info, &event->ip_info, sizeof(esp_netif_ip_info_t));
         TT_LOG_I(TAG, "eventHandler: got ip:" IPSTR, IP2STR(&event->ip_info.ip));
         if (wifi->getRadioState() == RadioState::ConnectionPending) {
+            wifi->setSecureConnection(wifi->isSecureConnection()); // Preserve secure state
+            wifi->setRadioState(RadioState::ConnectionActive);
+            publish_event(wifi, WifiEvent::ConnectionSuccess);
+            
+            bool remember = false;
+            settings::WifiApSettings target;
+            {
+                auto lock = wifi->dataMutex.asScopedLock();
+                if (lock.lock(50 / portTICK_PERIOD_MS)) {
+                    remember = wifi->connection_target_remember;
+                    target = wifi->connection_target;
+                }
+            }
+
+            if (remember) {
+                if (!settings::save(target)) {
+                    TT_LOG_E(TAG, "Failed to store credentials");
+                } else {
+                    TT_LOG_I(TAG, "Stored credentials for %s", target.ssid.c_str());
+                }
+            }
+            
             wifi->connection_wait_flags.set(WIFI_CONNECTED_BIT);
-            // We resume auto-connecting only when there was an explicit request by the user for the connection
-            // TODO: Make thread-safe
             wifi->pause_auto_connect = false; // Resume auto-connection
         }
         kernel::publishSystemEvent(kernel::SystemEvent::NetworkConnected);
@@ -726,7 +802,7 @@ static void dispatchScan(std::shared_ptr<Wifi> wifi) {
     TT_LOG_I(TAG, "dispatchScan()");
     auto lock = wifi->radioMutex.asScopedLock();
 
-    if (!lock.lock(10 / portTICK_PERIOD_MS)) {
+    if (!lock.lock(100 / portTICK_PERIOD_MS)) {
         TT_LOG_E(TAG, LOG_MESSAGE_MUTEX_LOCK_FAILED);
         return;
     }
@@ -766,26 +842,12 @@ static void dispatchConnect(std::shared_ptr<Wifi> wifi) {
 
     TT_LOG_I(TAG, "Connecting to %s", wifi->connection_target.ssid.c_str());
 
-    // Stop radio first, if needed
+    // Determine if radio needs starting
     RadioState radio_state = wifi->getRadioState();
-    if (
-        radio_state == RadioState::On ||
-        radio_state == RadioState::ConnectionActive ||
-        radio_state == RadioState::ConnectionPending
-    ) {
-        TT_LOG_I(TAG, "Connecting: Stopping radio first");
-        esp_err_t stop_result = esp_wifi_stop();
-        wifi->setScanActive(false);
-        if (stop_result != ESP_OK) {
-            TT_LOG_E(TAG, "Connecting: Failed to disconnect (%s)", esp_err_to_name(stop_result));
-            return;
-        }
-    }
+    bool radio_was_started = (radio_state != RadioState::Off && radio_state != RadioState::OffPending && radio_state != RadioState::OnPending);
 
     wifi->setScanActive(false);
-
     wifi->setRadioState(RadioState::ConnectionPending);
-
     publish_event(wifi, WifiEvent::ConnectionPending);
 
     wifi_config_t config;
@@ -803,9 +865,12 @@ static void dispatchConnect(std::shared_ptr<Wifi> wifi) {
         const size_t pass_len = std::min(wifi_singleton->connection_target.password.size(), sizeof(config.sta.password) - 1);
         memcpy(config.sta.password, wifi_singleton->connection_target.password.c_str(), pass_len);
         config.sta.threshold.authmode = WIFI_AUTH_WPA2_WPA3_PSK;
+        wifi->setSecureConnection(true);
+    } else {
+        wifi->setSecureConnection(false);
     }
 
-    if (!check_heap_integrity("before esp_wifi_set_config/esp_wifi_start")) {
+    if (!check_heap_integrity("before esp_wifi_set_config")) {
         wifi->setRadioState(RadioState::On);
         publish_event(wifi, WifiEvent::ConnectionFailed);
         return;
@@ -820,46 +885,27 @@ static void dispatchConnect(std::shared_ptr<Wifi> wifi) {
         return;
     }
 
-    TT_LOG_I(TAG, "esp_wifi_start()");
-    esp_err_t wifi_start_result = esp_wifi_start();
-    if (wifi_start_result != ESP_OK) {
-        wifi->setRadioState(RadioState::On);
-        TT_LOG_E(TAG, "Failed to start wifi to begin connecting (%s)", esp_err_to_name(wifi_start_result));
-        publish_event(wifi, WifiEvent::ConnectionFailed);
-        return;
-    }
-
-    /* Waiting until either the connection is established (WIFI_CONNECTED_BIT)
-     * or connection failed for the maximum number of re-tries (WIFI_FAIL_BIT).
-     * The bits are set by wifi_event_handler() */
-    uint32_t bits;
-    if (wifi_singleton->connection_wait_flags.wait(WIFI_FAIL_BIT | WIFI_CONNECTED_BIT, false, true, kernel::MAX_TICKS, &bits)) {
-        TT_LOG_I(TAG, "Waiting for EventGroup by event_handler()");
-
-        if (bits & WIFI_CONNECTED_BIT) {
-            wifi->setSecureConnection(config.sta.password[0] != 0x00U);
-            wifi->setRadioState(RadioState::ConnectionActive);
-            publish_event(wifi, WifiEvent::ConnectionSuccess);
-            TT_LOG_I(TAG, "Connected to %s", wifi->connection_target.ssid.c_str());
-            if (wifi->connection_target_remember) {
-                if (!settings::save(wifi->connection_target)) {
-                    TT_LOG_E(TAG, "Failed to store credentials");
-                } else {
-                    TT_LOG_I(TAG, "Stored credentials");
-                }
-            }
-        } else if (bits & WIFI_FAIL_BIT) {
+    if (!radio_was_started) {
+        TT_LOG_I(TAG, "esp_wifi_start()");
+        esp_err_t wifi_start_result = esp_wifi_start();
+        if (wifi_start_result != ESP_OK) {
             wifi->setRadioState(RadioState::On);
+            TT_LOG_E(TAG, "Failed to start wifi (%s)", esp_err_to_name(wifi_start_result));
             publish_event(wifi, WifiEvent::ConnectionFailed);
-            TT_LOG_I(TAG, "Failed to connect to %s", wifi->connection_target.ssid.c_str());
-        } else {
-            wifi->setRadioState(RadioState::On);
-            publish_event(wifi, WifiEvent::ConnectionFailed);
-            TT_LOG_E(TAG, "UNEXPECTED EVENT");
+            return;
         }
-
-        wifi_singleton->connection_wait_flags.clear(WIFI_FAIL_BIT | WIFI_CONNECTED_BIT);
+    } else {
+        TT_LOG_I(TAG, "esp_wifi_connect()");
+        esp_err_t connect_result = esp_wifi_connect();
+        if (connect_result != ESP_OK) {
+            wifi->setRadioState(RadioState::On);
+            TT_LOG_E(TAG, "Failed to connect wifi (%s)", esp_err_to_name(connect_result));
+            publish_event(wifi, WifiEvent::ConnectionFailed);
+            return;
+        }
     }
+
+    // Success/Failure logic is handled in eventHandler
 }
 
 static void dispatchDisconnectButKeepActive(std::shared_ptr<Wifi> wifi) {
@@ -945,9 +991,11 @@ std::string getIp() {
     auto wifi = std::static_pointer_cast<Wifi>(wifi_singleton);
 
     auto lock = wifi->dataMutex.asScopedLock();
-    lock.lock();
+    if (lock.lock(10 / portTICK_PERIOD_MS)) {
+        return std::format("{}.{}.{}.{}", IP2STR(&wifi->ip_info.ip));
+    }
 
-    return std::format("{}.{}.{}.{}", IP2STR(&wifi->ip_info.ip));
+    return "0.0.0.0";
 }
 
 class WifiService final : public Service {
@@ -987,16 +1035,21 @@ public:
         wifi->autoConnectTimer->stop();
         wifi->autoConnectTimer = nullptr; // Must release as it holds a reference to this Wifi instance
 
-        // Acquire all mutexes
-        wifi->dataMutex.lock();
-        wifi->radioMutex.lock();
-
-        // Detach
-        wifi_singleton = nullptr;
-
-        // Release mutexes
-        wifi->dataMutex.unlock();
-        wifi->radioMutex.unlock();
+        // Acquire all mutexes with timeout
+        if (wifi->dataMutex.lock(100 / portTICK_PERIOD_MS)) {
+            if (wifi->radioMutex.lock(100 / portTICK_PERIOD_MS)) {
+                // Detach
+                wifi_singleton = nullptr;
+                wifi->radioMutex.unlock();
+            } else {
+                TT_LOG_W(TAG, "onStop: radioMutex lock timeout");
+                wifi_singleton = nullptr;
+            }
+            wifi->dataMutex.unlock();
+        } else {
+            TT_LOG_W(TAG, "onStop: dataMutex lock timeout");
+            wifi_singleton = nullptr;
+        }
 
         // Release (hopefully) last Wifi instance by scope
     }
