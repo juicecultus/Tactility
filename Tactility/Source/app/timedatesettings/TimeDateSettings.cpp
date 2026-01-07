@@ -157,7 +157,7 @@ public:
             settings::setTimeZone(name, code);
 
             if (!name.empty()) {
-                if (lvgl::lock(100 / portTICK_PERIOD_MS)) {
+                if (lvgl::lock(lvgl::defaultLockTime)) {
                     lv_label_set_text(timeZoneLabel, name.c_str());
                     lvgl::unlock();
                 }

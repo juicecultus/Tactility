@@ -63,9 +63,10 @@ class ChatApp : public App {
         buffer[length] = 0x00;
         const std::string message_prefixed = std::string("Received: ") + buffer;
 
-        lvgl::getSyncLock()->lock();
-        addMessage(message_prefixed.c_str());
-        lvgl::getSyncLock()->unlock();
+        if (lvgl::lock(lvgl::defaultLockTime)) {
+            addMessage(message_prefixed.c_str());
+            lvgl::unlock();
+        }
 
         free(buffer);
     }

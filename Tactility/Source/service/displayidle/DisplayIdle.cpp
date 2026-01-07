@@ -31,7 +31,7 @@ class DisplayIdleService final : public Service {
 
         // Query LVGL inactivity once for both checks
         uint32_t inactive_ms = 0;
-        if (lvgl::lock(100)) {
+        if (lvgl::lock(lvgl::defaultLockTime)) {
             inactive_ms = lv_disp_get_inactive_time(nullptr);
             lvgl::unlock();
         } else {

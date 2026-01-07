@@ -6,7 +6,7 @@
 
 namespace tt::lvgl {
 
-constexpr TickType_t defaultLockTime = 500 / portTICK_PERIOD_MS;
+constexpr TickType_t defaultLockTime = 2000 / portTICK_PERIOD_MS;
 
 /**
  * LVGL locking function

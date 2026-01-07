@@ -66,6 +66,7 @@ static TickType_t getNextUpdateTime() {
 static void onUpdateTime() {
     time_t now = ::time(nullptr);
     tm* tm_struct = localtime(&now);
+    bool should_publish = false;
 
     if (statusbar_data.mutex.lock(100 / portTICK_PERIOD_MS)) {
         if (tm_struct->tm_year >= (2025 - 1900)) {
@@ -75,14 +76,17 @@ static void onUpdateTime() {
 
             // Reschedule
             statusbar_data.time_update_timer->reset(getNextUpdateTime());
-
-            // Notify widget
-            statusbar_data.pubsub->publish(nullptr);
+            should_publish = true;
         } else {
             statusbar_data.time_update_timer->reset(pdMS_TO_TICKS(60000U));
         }
 
         statusbar_data.mutex.unlock();
+    }
+
+    if (should_publish) {
+        // Notify widget
+        statusbar_data.pubsub->publish(nullptr);
     }
 }
 
@@ -126,7 +130,9 @@ static void statusbar_constructor(const lv_obj_class_t* class_p, lv_obj_t* obj) 
     LV_TRACE_OBJ_CREATE("finished");
     auto* statusbar = (Statusbar*)obj;
     statusbar->pubsub_subscription = statusbar_data.pubsub->subscribe([statusbar](auto) {
-        statusbar_pubsub_event(statusbar);
+        getMainDispatcher().dispatch([statusbar] {
+            statusbar_pubsub_event(statusbar);
+        });
     });
 
     if (!statusbar_data.time_update_timer->isRunning()) {
@@ -235,8 +241,8 @@ static void statusbar_event(TT_UNUSED const lv_obj_class_t* class_p, lv_event_t*
 }
 
 int8_t statusbar_icon_add(const std::string& image, bool visible) {
-    statusbar_data.mutex.lock();
     int8_t result = -1;
+    statusbar_data.mutex.lock();
     for (int8_t i = 0; i < STATUSBAR_ICON_LIMIT; ++i) {
         if (!statusbar_data.icons[i].claimed) {
             statusbar_data.icons[i].claimed = true;
@@ -248,7 +254,10 @@ int8_t statusbar_icon_add(const std::string& image, bool visible) {
         }
     }
     statusbar_data.mutex.unlock();
-    statusbar_data.pubsub->publish(nullptr);
+
+    if (result >= 0) {
+        statusbar_data.pubsub->publish(nullptr);
+    }
     return result;
 }
 
@@ -265,6 +274,7 @@ void statusbar_icon_remove(int8_t id) {
     icon->visible = false;
     icon->image = "";
     statusbar_data.mutex.unlock();
+
     statusbar_data.pubsub->publish(nullptr);
 }
 
@@ -276,6 +286,7 @@ void statusbar_icon_set_image(int8_t id, const std::string& image) {
     tt_check(icon->claimed);
     icon->image = image;
     statusbar_data.mutex.unlock();
+
     statusbar_data.pubsub->publish(nullptr);
 }
 
@@ -287,6 +298,7 @@ void statusbar_icon_set_visibility(int8_t id, bool visible) {
     tt_check(icon->claimed);
     icon->visible = visible;
     statusbar_data.mutex.unlock();
+
     statusbar_data.pubsub->publish(nullptr);
 }
 

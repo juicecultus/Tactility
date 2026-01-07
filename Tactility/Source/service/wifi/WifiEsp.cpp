@@ -82,54 +82,78 @@ public:
 
     RadioState getRadioState() const {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        // TODO: Handle lock failure
-        return radio_state;
+        if (lock.lock(100 / portTICK_PERIOD_MS)) {
+            return radio_state;
+        } else {
+            TT_LOG_E(TAG, "getRadioState: failed to lock dataMutex");
+            return RadioState::Off;
+        }
     }
 
     void setRadioState(RadioState newState) {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        // TODO: Handle lock failure
-        radio_state = newState;
+        if (lock.lock(100 / portTICK_PERIOD_MS)) {
+            radio_state = newState;
+        } else {
+            TT_LOG_E(TAG, "setRadioState: failed to lock dataMutex");
+        }
     }
 
     bool isScanning() const {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        // TODO: Handle lock failure
-        return scan_active;
+        if (lock.lock(100 / portTICK_PERIOD_MS)) {
+            return scan_active;
+        } else {
+            TT_LOG_E(TAG, "isScanning: failed to lock dataMutex");
+            return false;
+        }
     }
 
     void setScanning(bool newState) {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        // TODO: Handle lock failure
-        scan_active = newState;
+        if (lock.lock(100 / portTICK_PERIOD_MS)) {
+            scan_active = newState;
+        } else {
+            TT_LOG_E(TAG, "setScanning: failed to lock dataMutex");
+        }
     }
 
     bool isScanActive() const {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        return scan_active;
+        if (lock.lock(100 / portTICK_PERIOD_MS)) {
+            return scan_active;
+        } else {
+            TT_LOG_E(TAG, "isScanActive: failed to lock dataMutex");
+            return false;
+        }
     }
 
     void setScanActive(bool newState) {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        scan_active = newState;
+        if (lock.lock(100 / portTICK_PERIOD_MS)) {
+            scan_active = newState;
+        } else {
+            TT_LOG_E(TAG, "setScanActive: failed to lock dataMutex");
+        }
     }
 
     bool isSecureConnection() const {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        return secure_connection;
+        if (lock.lock(100 / portTICK_PERIOD_MS)) {
+            return secure_connection;
+        } else {
+            TT_LOG_E(TAG, "isSecureConnection: failed to lock dataMutex");
+            return false;
+        }
     }
 
     void setSecureConnection(bool newState) {
         auto lock = dataMutex.asScopedLock();
-        lock.lock();
-        secure_connection = newState;
+        if (lock.lock(100 / portTICK_PERIOD_MS)) {
+            secure_connection = newState;
+        } else {
+            TT_LOG_E(TAG, "setSecureConnection: failed to lock dataMutex");
+        }
     }
 };
 
@@ -214,7 +238,8 @@ void connect(const settings::WifiApSettings& ap, bool remember) {
     }
 
     auto lock = wifi->dataMutex.asScopedLock();
-    if (!lock.lock(10 / portTICK_PERIOD_MS)) {
+    if (!lock.lock(100 / portTICK_PERIOD_MS)) {
+        TT_LOG_E(TAG, "connect: failed to lock dataMutex");
         return;
     }
 
@@ -238,7 +263,8 @@ void disconnect() {
     }
 
     auto lock = wifi->dataMutex.asScopedLock();
-    if (!lock.lock(10 / portTICK_PERIOD_MS)) {
+    if (!lock.lock(100 / portTICK_PERIOD_MS)) {
+        TT_LOG_E(TAG, "disconnect: failed to lock dataMutex");
         return;
     }
 
@@ -269,7 +295,8 @@ void setScanRecords(uint16_t records) {
     }
 
     auto lock = wifi->dataMutex.asScopedLock();
-    if (!lock.lock(10 / portTICK_PERIOD_MS)) {
+    if (!lock.lock(100 / portTICK_PERIOD_MS)) {
+        TT_LOG_E(TAG, "setScanRecords: failed to lock dataMutex");
         return;
     }
 
@@ -290,7 +317,8 @@ std::vector<ApRecord> getScanResults() {
     }
 
     auto lock = wifi->dataMutex.asScopedLock();
-    if (!lock.lock(10 / portTICK_PERIOD_MS)) {
+    if (!lock.lock(100 / portTICK_PERIOD_MS)) {
+        TT_LOG_E(TAG, "getScanResults: failed to lock dataMutex");
         return records;
     }
 
@@ -298,8 +326,11 @@ std::vector<ApRecord> getScanResults() {
         uint16_t i = 0;
         for (; i < wifi->scan_list_count; ++i) {
             const auto& scanned_item = wifi->scan_list[i];
+            char ssid_buf[33];
+            memcpy(ssid_buf, scanned_item.ssid, 32);
+            ssid_buf[32] = '\0';
             records.push_back((ApRecord) {
-                .ssid = reinterpret_cast<const char*>(scanned_item.ssid),
+                .ssid = ssid_buf,
                 .rssi = scanned_item.rssi,
                 .channel = scanned_item.primary,
                 .auth_mode = scanned_item.authmode
@@ -318,7 +349,8 @@ void setEnabled(bool enabled) {
     }
 
     auto lock = wifi->dataMutex.asScopedLock();
-    if (!lock.lock(10 / portTICK_PERIOD_MS)) {
+    if (!lock.lock(100 / portTICK_PERIOD_MS)) {
+        TT_LOG_E(TAG, "setEnabled: failed to lock dataMutex");
         return;
     }
 
@@ -360,46 +392,52 @@ int getRssi() {
 
 static void scan_list_alloc(std::shared_ptr<Wifi> wifi) {
     auto lock = wifi->dataMutex.asScopedLock();
-    if (lock.lock()) {
+    if (lock.lock(100 / portTICK_PERIOD_MS)) {
         assert(wifi->scan_list == nullptr);
         wifi->scan_list = static_cast<wifi_ap_record_t*>(malloc(sizeof(wifi_ap_record_t) * wifi->scan_list_limit));
-        wifi->scan_list_count = 0;
+        if (wifi->scan_list == nullptr) {
+            TT_LOG_E(TAG, "scan_list_alloc: failed to allocate memory");
+        }
+    } else {
+        TT_LOG_E(TAG, "scan_list_alloc: failed to lock dataMutex");
     }
 }
 
 static void scan_list_alloc_safely(std::shared_ptr<Wifi> wifi) {
     auto lock = wifi->dataMutex.asScopedLock();
-    if (lock.lock()) {
+    if (lock.lock(100 / portTICK_PERIOD_MS)) {
         if (wifi->scan_list == nullptr) {
             scan_list_alloc(wifi);
         }
+    } else {
+        TT_LOG_E(TAG, "scan_list_alloc_safely: failed to lock dataMutex");
     }
 }
 
 static void scan_list_free(std::shared_ptr<Wifi> wifi) {
     auto lock = wifi->dataMutex.asScopedLock();
-    if (lock.lock()) {
+    if (lock.lock(100 / portTICK_PERIOD_MS)) {
         assert(wifi->scan_list != nullptr);
         free(wifi->scan_list);
         wifi->scan_list = nullptr;
-        wifi->scan_list_count = 0;
+    } else {
+        TT_LOG_E(TAG, "scan_list_free: failed to lock dataMutex");
     }
 }
 
 static void scan_list_free_safely(std::shared_ptr<Wifi> wifi) {
     auto lock = wifi->dataMutex.asScopedLock();
-    if (lock.lock()) {
+    if (lock.lock(100 / portTICK_PERIOD_MS)) {
         if (wifi->scan_list != nullptr) {
             scan_list_free(wifi);
         }
+    } else {
+        TT_LOG_E(TAG, "scan_list_free_safely: failed to lock dataMutex");
     }
 }
 
 static void publish_event(std::shared_ptr<Wifi> wifi, WifiEvent event) {
-    auto lock = wifi->dataMutex.asScopedLock();
-    if (lock.lock()) {
-        wifi->pubsub->publish(event);
-    }
+    wifi->pubsub->publish(event);
 }
 
 static bool copy_scan_list(std::shared_ptr<Wifi> wifi) {
@@ -413,7 +451,8 @@ static bool copy_scan_list(std::shared_ptr<Wifi> wifi) {
     }
 
     auto lock = wifi->dataMutex.asScopedLock();
-    if (!lock.lock()) {
+    if (!lock.lock(100 / portTICK_PERIOD_MS)) {
+        TT_LOG_E(TAG, "copy_scan_list: failed to lock dataMutex");
         return false;
     }
 
@@ -450,21 +489,30 @@ static bool copy_scan_list(std::shared_ptr<Wifi> wifi) {
 static bool find_auto_connect_ap(std::shared_ptr<Wifi> wifi, settings::WifiApSettings& settings) {
     TT_LOG_I(TAG, "find_auto_connect_ap()");
     auto lock = wifi->dataMutex.asScopedLock();
-    if (lock.lock(10 / portTICK_PERIOD_MS)) {
+    if (lock.lock(500 / portTICK_PERIOD_MS)) {
+        TT_LOG_I(TAG, "Scanning %d records for auto-connect", wifi->scan_list_count);
         for (int i = 0; i < wifi->scan_list_count; ++i) {
-            auto ssid = reinterpret_cast<const char*>(wifi->scan_list[i].ssid);
+            char ssid_buf[33];
+            memcpy(ssid_buf, wifi->scan_list[i].ssid, 32);
+            ssid_buf[32] = '\0';
+            auto ssid = ssid_buf;
             if (settings::contains(ssid)) {
+                TT_LOG_I(TAG, "Found known SSID: %s", ssid);
                 static_assert(sizeof(wifi->scan_list[i].ssid) == (TT_WIFI_SSID_LIMIT + 1), "SSID size mismatch");
                 if (settings::load(ssid, settings)) {
                     if (settings.autoConnect) {
+                        TT_LOG_I(TAG, "SSID %s is marked for auto-connect", ssid);
                         return true;
+                    } else {
+                        TT_LOG_I(TAG, "SSID %s is known but NOT marked for auto-connect", ssid);
                     }
                 } else {
                     TT_LOG_E(TAG, "Failed to load credentials for ssid %s", ssid);
                 }
-                break;
             }
         }
+    } else {
+        TT_LOG_E(TAG, "find_auto_connect_ap: failed to lock dataMutex");
     }
 
     return false;
@@ -945,9 +993,12 @@ std::string getIp() {
     auto wifi = std::static_pointer_cast<Wifi>(wifi_singleton);
 
     auto lock = wifi->dataMutex.asScopedLock();
-    lock.lock();
-
-    return std::format("{}.{}.{}.{}", IP2STR(&wifi->ip_info.ip));
+    if (lock.lock(100 / portTICK_PERIOD_MS)) {
+        return std::format("{}.{}.{}.{}", IP2STR(&wifi->ip_info.ip));
+    } else {
+        TT_LOG_E(TAG, "getIp: failed to lock dataMutex");
+        return "0.0.0.0";
+    }
 }
 
 class WifiService final : public Service {
@@ -987,16 +1038,16 @@ public:
         wifi->autoConnectTimer->stop();
         wifi->autoConnectTimer = nullptr; // Must release as it holds a reference to this Wifi instance
 
-        // Acquire all mutexes
-        wifi->dataMutex.lock();
+        // Acquire all mutexes (Radio first, then Data to avoid deadlocks)
         wifi->radioMutex.lock();
+        wifi->dataMutex.lock();
 
         // Detach
         wifi_singleton = nullptr;
 
         // Release mutexes
-        wifi->dataMutex.unlock();
         wifi->radioMutex.unlock();
+        wifi->dataMutex.unlock();
 
         // Release (hopefully) last Wifi instance by scope
     }

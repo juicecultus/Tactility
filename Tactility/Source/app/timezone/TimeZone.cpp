@@ -158,7 +158,7 @@ class TimeZoneApp final : public App {
     }
 
     void updateList() {
-        if (lvgl::lock(100 / portTICK_PERIOD_MS)) {
+        if (lvgl::lock(lvgl::defaultLockTime)) {
             std::string filter = string::lowercase(std::string(lv_textarea_get_text(filterTextareaWidget)));
             readTimeZones(filter);
             lvgl::unlock();
@@ -167,7 +167,7 @@ class TimeZoneApp final : public App {
             return;
         }
 
-        if (lvgl::lock(100 / portTICK_PERIOD_MS)) {
+        if (lvgl::lock(lvgl::defaultLockTime)) {
             if (mutex.lock(100 / portTICK_PERIOD_MS)) {
                 lv_obj_clean(listWidget);
 

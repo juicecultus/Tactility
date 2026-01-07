@@ -100,7 +100,7 @@ class PowerApp : public App {
             battery_voltage_set = true;
         }
 
-        lvgl::lock(kernel::millisToTicks(1000));
+        lvgl::lock(lvgl::defaultLockTime);
 
         if (charging_enabled_set) {
             lv_obj_set_state(enableSwitch, LV_STATE_CHECKED, charging_enabled_and_allowed);

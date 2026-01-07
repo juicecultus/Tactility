@@ -396,16 +396,16 @@ void I2cScannerApp::updateViews() {
 }
 
 void I2cScannerApp::updateViewsSafely() {
-    if (lvgl::lock(200 / portTICK_PERIOD_MS)) {
+    if (lvgl::lock(lvgl::defaultLockTime)) {
         updateViews();
         lvgl::unlock();
     } else {
-        TT_LOG_W(TAG, LOG_MESSAGE_MUTEX_LOCK_FAILED_FMT, "updateViewsSafely");
+        TT_LOG_E(TAG, LOG_MESSAGE_MUTEX_LOCK_FAILED_FMT, "LVGL");
     }
 }
 
 void I2cScannerApp::onScanTimerFinished() {
-    if (mutex.lock(100 / portTICK_PERIOD_MS)) {
+    if (mutex.lock(lvgl::defaultLockTime)) {
         if (scanState == ScanStateScanning) {
             scanState = ScanStateStopped;
         }

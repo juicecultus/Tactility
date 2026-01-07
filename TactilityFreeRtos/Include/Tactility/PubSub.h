@@ -94,14 +94,16 @@ public:
      * @param[in] data the data to publish
      */
     void publish(DataType data) {
+        Subscriptions current_items;
+
         mutex.lock();
+        current_items = items;
+        mutex.unlock();
 
         // Iterate over subscribers
-        for (auto& it : items) {
+        for (auto& it : current_items) {
             it.callback(data);
         }
-
-        mutex.unlock();
     }
 };
 

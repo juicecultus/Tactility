@@ -86,7 +86,7 @@ class WifiApSettings : public App {
 
     void requestViewUpdate() const {
         if (viewEnabled) {
-            if (lvgl::lock(1000)) {
+            if (lvgl::lock(lvgl::defaultLockTime)) {
                 updateViews();
                 lvgl::unlock();
             } else {

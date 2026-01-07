@@ -90,6 +90,7 @@ class LauncherApp final : public App {
         lv_obj_set_size(apps_button, button_size * 2, button_size);
 
         auto* label = lv_label_create(apps_button);
+        lvgl::obj_set_style_text_visible(label);
         lv_label_set_text(label, text);
         lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
         lv_obj_set_style_text_color(label, lv_color_foreground(), LV_STATE_DEFAULT);
@@ -206,6 +207,7 @@ public:
             lv_obj_set_style_bg_opa(power_button, 0, LV_PART_MAIN);
 
             auto* power_label = lv_label_create(power_button);
+            lvgl::obj_set_style_text_visible(power_label);
             lv_label_set_text(power_label, LV_SYMBOL_POWER);
             lv_obj_set_style_text_color(power_label, lv_color_foreground(), LV_STATE_DEFAULT);
         }

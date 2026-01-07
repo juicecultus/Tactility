@@ -68,7 +68,7 @@ void WifiConnect::unlock() {
 void WifiConnect::requestViewUpdate() {
     lock();
     if (viewEnabled) {
-        if (lvgl::lock(1000)) {
+        if (lvgl::lock(lvgl::defaultLockTime)) {
             view.update();
             lvgl::unlock();
         } else {

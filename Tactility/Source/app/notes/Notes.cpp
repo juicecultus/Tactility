@@ -43,16 +43,18 @@ class NotesApp final : public App {
                         break;
                     case 1: // Save
                         if (!filePath.empty()) {
-                            lvgl::getSyncLock()->lock();
-                            saveBuffer = lv_textarea_get_text(uiNoteText);
-                            lvgl::getSyncLock()->unlock();
+                            if (lvgl::lock(lvgl::defaultLockTime)) {
+                                saveBuffer = lv_textarea_get_text(uiNoteText);
+                                lvgl::unlock();
+                            }
                             saveFile(filePath);
                         }
                         break;
                     case 2: // Save as...
-                        lvgl::getSyncLock()->lock();
-                        saveBuffer = lv_textarea_get_text(uiNoteText);
-                        lvgl::getSyncLock()->unlock();
+                        if (lvgl::lock(lvgl::defaultLockTime)) {
+                            saveBuffer = lv_textarea_get_text(uiNoteText);
+                            lvgl::unlock();
+                        }
                         saveFileLaunchId = fileselection::startForExistingOrNewFile();
                         TT_LOG_I(TAG, "launched with id %d", loadFileLaunchId);
                         break;
@@ -88,10 +90,11 @@ class NotesApp final : public App {
         file::getLock(path)->withLock([this, path] {
             auto data = file::readString(path);
             if (data != nullptr) {
-               auto lock = lvgl::getSyncLock()->asScopedLock();
-               lock.lock();
-               lv_textarea_set_text(uiNoteText, reinterpret_cast<const char*>(data.get()));
-               lv_label_set_text(uiCurrentFileName, path.c_str());
+               if (lvgl::lock(lvgl::defaultLockTime)) {
+                   lv_textarea_set_text(uiNoteText, reinterpret_cast<const char*>(data.get()));
+                   lv_label_set_text(uiCurrentFileName, path.c_str());
+                   lvgl::unlock();
+               }
                filePath = path;
                TT_LOG_I(TAG, "Loaded from %s", path.c_str());
             }

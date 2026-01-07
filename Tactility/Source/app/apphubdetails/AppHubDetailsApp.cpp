@@ -87,15 +87,17 @@ class AppHubDetailsApp final : public App {
     void uninstallApp() {
         TT_LOG_I(TAG, "Uninstall");
 
-        lvgl::getSyncLock()->lock();
-        lv_obj_remove_flag(spinner, LV_OBJ_FLAG_HIDDEN);
-        lvgl::getSyncLock()->unlock();
+        if (lvgl::lock(lvgl::defaultLockTime)) {
+            lv_obj_remove_flag(spinner, LV_OBJ_FLAG_HIDDEN);
+            lvgl::unlock();
+        }
 
         uninstall(entry.appId);
 
-        lvgl::getSyncLock()->lock();
-        updateViews();
-        lvgl::getSyncLock()->unlock();
+        if (lvgl::lock(lvgl::defaultLockTime)) {
+            updateViews();
+            lvgl::unlock();
+        }
     }
 
     void doInstall() {
@@ -115,9 +117,10 @@ class AppHubDetailsApp final : public App {
                     TT_LOG_I(TAG, "Deleted temporary file %s", temp_file_path.c_str());
                 }
 
-                lvgl::getSyncLock()->lock();
-                updateViews();
-                lvgl::getSyncLock()->unlock();
+                if (lvgl::lock(lvgl::defaultLockTime)) {
+                    updateViews();
+                    lvgl::unlock();
+                }
             },
             [temp_file_path](const char* errorMessage) {
                 TT_LOG_E(TAG, "Download failed: %s", errorMessage);
@@ -133,9 +136,10 @@ class AppHubDetailsApp final : public App {
     void installApp() {
         TT_LOG_I(TAG, "Install");
 
-        lvgl::getSyncLock()->lock();
-        lv_obj_remove_flag(spinner, LV_OBJ_FLAG_HIDDEN);
-        lvgl::getSyncLock()->unlock();
+        if (lvgl::lock(lvgl::defaultLockTime)) {
+            lv_obj_remove_flag(spinner, LV_OBJ_FLAG_HIDDEN);
+            lvgl::unlock();
+        }
 
         doInstall();
     }
@@ -143,9 +147,10 @@ class AppHubDetailsApp final : public App {
     void updateApp() {
         TT_LOG_I(TAG, "Update");
 
-        lvgl::getSyncLock()->lock();
-        lv_obj_remove_flag(spinner, LV_OBJ_FLAG_HIDDEN);
-        lvgl::getSyncLock()->unlock();
+        if (lvgl::lock(lvgl::defaultLockTime)) {
+            lv_obj_remove_flag(spinner, LV_OBJ_FLAG_HIDDEN);
+            lvgl::unlock();
+        }
 
         TT_LOG_I(TAG, "Removing previous version");
         uninstall(entry.appId);
@@ -200,6 +205,7 @@ public:
         lvgl::obj_set_style_bg_invisible(wrapper);
 
         updateLabel = lv_label_create(wrapper);
+        lvgl::obj_set_style_text_visible(updateLabel);
         lv_label_set_text(updateLabel, "Update available!");
         lv_obj_set_style_text_color(updateLabel, lv_color_make(0xCC, 0x88, 0x00), LV_STATE_DEFAULT); // Darker yellow for visibility
 

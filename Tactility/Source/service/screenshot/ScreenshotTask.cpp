@@ -48,7 +48,7 @@ void ScreenshotTask::setFinished() {
 }
 
 static void makeScreenshot(const std::string& filename) {
-    if (lvgl::lock(50 / portTICK_PERIOD_MS)) {
+    if (lvgl::lock(lvgl::defaultLockTime)) {
         if (lv_screenshot_create(lv_scr_act(), LV_100ASK_SCREENSHOT_SV_PNG, filename.c_str())) {
             TT_LOG_I(TAG, "Screenshot saved to %s", filename.c_str());
         } else {

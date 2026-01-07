@@ -226,7 +226,7 @@ class StatusbarService final : public Service {
 
     void update() {
         if (lvgl::isStarted()) {
-            if (lvgl::lock(100)) {
+            if (lvgl::lock(lvgl::defaultLockTime)) {
                 updateGpsIcon();
                 updateWifiIcon();
                 updateSdCardIcon();

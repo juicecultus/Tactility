@@ -29,10 +29,12 @@ class DevelopmentApp final : public App {
     std::shared_ptr<service::development::DevelopmentService> service;
 
     Timer timer = Timer(Timer::Type::Periodic, pdMS_TO_TICKS(1000), [this] {
-        auto lock = lvgl::getSyncLock()->asScopedLock();
         // TODO: There's a crash when this is called when the app is being destroyed
-        if (lock.lock(lvgl::defaultLockTime) && lvgl::isStarted()) {
-            updateViewState();
+        if (lvgl::lock(lvgl::defaultLockTime)) {
+            if (lvgl::isStarted()) {
+                updateViewState();
+            }
+            lvgl::unlock();
         }
     });
 
@@ -158,10 +160,11 @@ public:
     }
 
     void onHide(AppContext& appContext) override {
-        auto lock = lvgl::getSyncLock()->asScopedLock();
         // Ensure that the update isn't already happening
-        lock.lock();
-        timer.stop();
+        if (lvgl::lock(lvgl::defaultLockTime)) {
+            timer.stop();
+            lvgl::unlock();
+        }
     }
 };
 

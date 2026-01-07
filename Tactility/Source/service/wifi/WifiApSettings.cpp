@@ -114,30 +114,41 @@ static bool decrypt(const std::string& ssidInput, std::string& ssidOutput) {
 bool contains(const std::string& ssid) {
     auto service_context = findServiceContext();
     if (service_context == nullptr) {
+        TT_LOG_E(TAG, "contains(%s): no service context", ssid.c_str());
         return false;
     }
     const auto file_path = getApPropertiesFilePath(service_context->getPaths(), ssid);
-    return file::isFile(file_path);
+    bool exists = file::isFile(file_path);
+    if (!exists) {
+        TT_LOG_D(TAG, "contains(%s): file not found at %s", ssid.c_str(), file_path.c_str());
+    }
+    return exists;
 }
 
 bool load(const std::string& ssid, WifiApSettings& apSettings) {
     auto service_context = findServiceContext();
     if (service_context == nullptr) {
+        TT_LOG_E(TAG, "load(%s): no service context", ssid.c_str());
         return false;
     }
     const auto file_path = getApPropertiesFilePath(service_context->getPaths(), ssid);
     std::map<std::string, std::string> map;
     if (!file::loadPropertiesFile(file_path, map)) {
+        TT_LOG_E(TAG, "load(%s): failed to load properties from %s", ssid.c_str(), file_path.c_str());
         return false;
     }
 
     // SSID is required
     if (!map.contains(AP_PROPERTIES_KEY_SSID)) {
+        TT_LOG_E(TAG, "load(%s): missing ssid key in properties", ssid.c_str());
         return false;
     }
 
     apSettings.ssid = map[AP_PROPERTIES_KEY_SSID];
-    assert(ssid == apSettings.ssid);
+    if (ssid != apSettings.ssid) {
+        TT_LOG_E(TAG, "load(%s): ssid mismatch in file: %s", ssid.c_str(), apSettings.ssid.c_str());
+        return false;
+    }
 
     if (map.contains(AP_PROPERTIES_KEY_PASSWORD)) {
         std::string password_decrypted;

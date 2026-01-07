@@ -95,7 +95,7 @@ void GuiService::redraw() {
     // Lock GUI and LVGL
     lock();
 
-    if (lvgl::lock(1000)) {
+    if (lvgl::lock(lvgl::defaultLockTime)) {
         lv_obj_clean(appRootWidget);
 
         if (appToRender != nullptr) {
@@ -158,7 +158,7 @@ bool GuiService::onStart(TT_UNUSED ServiceContext& service) {
         onLoaderEvent(event);
     });
 
-    lvgl::lock(portMAX_DELAY);
+    lvgl::lock(lvgl::defaultLockTime);
 
     keyboardGroup = lv_group_create();
     lv_obj_set_style_border_width(screen_root, 0, LV_STATE_DEFAULT);
@@ -221,7 +221,7 @@ void GuiService::onStop(TT_UNUSED ServiceContext& service) {
 
     unlock();
 
-    tt_check(lvgl::lock(1000 / portTICK_PERIOD_MS));
+    tt_check(lvgl::lock(lvgl::defaultLockTime));
     lv_group_delete(keyboardGroup);
     lvgl::unlock();
 }
@@ -274,9 +274,10 @@ void GuiService::hideApp() {
 
     // We must lock the LVGL port, because the viewport hide callbacks
     // might call LVGL APIs (e.g. to remove the keyboard from the screen root)
-    lvgl::lock(portMAX_DELAY);
-    appToRender->getApp()->onHide(*appToRender);
-    lvgl::unlock();
+    if (lvgl::lock(lvgl::defaultLockTime)) {
+        appToRender->getApp()->onHide(*appToRender);
+        lvgl::unlock();
+    }
     appToRender = nullptr;
 }
 

@@ -190,6 +190,7 @@ public:
         lv_obj_set_style_border_width(orientation_wrapper, 0, LV_STATE_DEFAULT);
 
         auto* orientation_label = lv_label_create(orientation_wrapper);
+        lvgl::obj_set_style_text_visible(orientation_label);
         lv_label_set_text(orientation_label, "Orientation");
         lv_obj_align(orientation_label, LV_ALIGN_LEFT_MID, 0, 0);
 
@@ -217,6 +218,7 @@ public:
             lv_obj_set_style_border_width(timeout_wrapper, 0, LV_STATE_DEFAULT);
 
             auto* timeout_label = lv_label_create(timeout_wrapper);
+            lvgl::obj_set_style_text_visible(timeout_label);
             lv_label_set_text(timeout_label, "Auto screen off");
             lv_obj_align(timeout_label, LV_ALIGN_LEFT_MID, 0, 0);
 

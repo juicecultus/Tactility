@@ -69,7 +69,7 @@ void WifiManage::requestViewUpdate() {
         return;
     }
 
-    if (lvgl::lock(0)) {
+    if (lvgl::lock(lvgl::defaultLockTime)) {
         lock();
         if (isViewEnabled) {
             view.update();
@@ -119,7 +119,7 @@ void WifiManage::onShow(AppContext& app, lv_obj_t* parent) {
     state.updateApRecords();
 
     // View update
-    if (lvgl::lock(0)) {
+    if (lvgl::lock(lvgl::defaultLockTime)) {
         lock();
         isViewEnabled = true;
         state.setConnectSsid("Connected"); // TODO update with proper SSID

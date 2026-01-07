@@ -58,18 +58,18 @@ class AppHubApp final : public App {
 
     void onRefreshSuccess() {
         TT_LOG_I(TAG, "Request success");
-        auto lock = lvgl::getSyncLock()->asScopedLock();
-        lock.lock();
-
-        showApps();
+        if (lvgl::lock(lvgl::defaultLockTime)) {
+            showApps();
+            lvgl::unlock();
+        }
     }
 
     void onRefreshError(const char* error) {
         TT_LOG_E(TAG, "Request failed: %s", error);
-        auto lock = lvgl::getSyncLock()->asScopedLock();
-        lock.lock();
-
-        showRefreshFailedError("Cannot reach server");
+        if (lvgl::lock(lvgl::defaultLockTime)) {
+            showRefreshFailedError("Cannot reach server");
+            lvgl::unlock();
+        }
     }
 
     static void createAppWidget(const std::shared_ptr<AppManifest>& manifest, lv_obj_t* list) {

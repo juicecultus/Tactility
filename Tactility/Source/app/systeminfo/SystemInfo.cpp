@@ -305,9 +305,10 @@ class SystemInfoApp final : public App {
         auto app = optApp();
         if (app) {
             auto lock = lvgl::getSyncLock()->asScopedLock();
-            lock.lock();
-            app->updateMemory();
-            app->updatePsram();
+            if (lock.lock(lvgl::defaultLockTime)) {
+                app->updateMemory();
+                app->updatePsram();
+            }
         }
     });
 
@@ -315,8 +316,9 @@ class SystemInfoApp final : public App {
         auto app = optApp();
         if (app) {
             auto lock = lvgl::getSyncLock()->asScopedLock();
-            lock.lock();
-            app->updateTasks();
+            if (lock.lock(lvgl::defaultLockTime)) {
+                app->updateTasks();
+            }
         }
     });
 
@@ -547,6 +549,7 @@ class SystemInfoApp final : public App {
 
         // Explain what's in PSRAM
         auto* strategy_note = lv_label_create(psramContainer);
+        lvgl::obj_set_style_text_visible(strategy_note);
         lv_label_set_text(strategy_note, "Apps don't pre-allocate to PSRAM.\nThey use LVGL dynamic allocation:");
         lv_obj_set_style_text_color(strategy_note, lv_palette_main(LV_PALETTE_GREY), 0);
 
