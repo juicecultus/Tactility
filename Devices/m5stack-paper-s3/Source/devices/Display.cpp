@@ -26,7 +26,7 @@ std::shared_ptr<tt::hal::display::DisplayDevice> createDisplay(std::shared_ptr<t
         .touch = std::move(touch),
         .busSpeedHz = 20000000,
         .rotationDegrees = 90,
-        .use4bppGrayscale = true,
+        .use4bppGrayscale = false,
         .fullRefreshEveryNFlushes = 40,
     };
 

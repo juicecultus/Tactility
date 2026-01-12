@@ -11,6 +11,7 @@ if (DEFINED ENV{ESP_IDF_VERSION})
         TactilityFreeRtos
         lvgl
         driver
+        FastEpdDisplay
         elf_loader
         lv_screenshot
         QRCode

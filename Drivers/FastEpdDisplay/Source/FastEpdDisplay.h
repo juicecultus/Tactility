@@ -4,6 +4,7 @@
 #include <Tactility/hal/display/DisplayDevice.h>
 #include <Tactility/hal/touch/TouchDevice.h>
 
+#include <atomic>
 #include <FastEPD.h>
 #include <lvgl.h>
 
@@ -31,6 +32,7 @@ private:
     FASTEPD epd;
     bool initialized = false;
     uint32_t flushCount = 0;
+    std::atomic_bool forceNextFullRefresh{false};
 
     static void flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t* px_map);
 
@@ -39,6 +41,8 @@ public:
         : configuration(std::move(configuration)), lock(std::move(lock)) {}
 
     ~FastEpdDisplay() override;
+
+    void requestFullRefresh() override { forceNextFullRefresh.store(true); }
 
     std::string getName() const override { return "FastEpdDisplay"; }
     std::string getDescription() const override { return "FastEPD (bitbank2) E-Ink display driver"; }

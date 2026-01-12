@@ -46,7 +46,7 @@ void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t
     for (int32_t y = area->y1; y <= area->y2; y++) {
         for (int32_t x = area->x1; x <= area->x2; x++) {
             const uint8_t gray8 = px_map[(y - area->y1) * width + (x - area->x1)];
-            const uint8_t color = grayscale4bpp ? (uint8_t)(gray8 >> 4) : (uint8_t)((gray8 > 127) ? BBEP_WHITE : BBEP_BLACK);
+            const uint8_t color = grayscale4bpp ? (uint8_t)(gray8 >> 4) : (uint8_t)((gray8 > 127) ? BBEP_BLACK : BBEP_WHITE);
 
             const int x_native = y;
             const int y_native = (native_height - 1) - x;
@@ -63,7 +63,8 @@ void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t
         (void)self->epd.einkPower(1);
         self->flushCount++;
         const uint32_t cadence = self->configuration.fullRefreshEveryNFlushes;
-        const bool do_full = (cadence > 0) && (self->flushCount % cadence == 0);
+        const bool requested_full = self->forceNextFullRefresh.exchange(false);
+        const bool do_full = requested_full || ((cadence > 0) && (self->flushCount % cadence == 0));
 
         const bool should_log = ((++s_flush_log_counter % 25U) == 0U);
         if (should_log) {
@@ -92,16 +93,13 @@ void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t
             }
         } else {
             if (grayscale4bpp) {
-                // FastEPD partialUpdate only supports 1bpp mode. In 4bpp mode, use a clipped fullUpdate.
-                BB_RECT rect = {
-                    .x = (int)area->y1,
-                    .y = start_line,
-                    .w = (int)(area->y2 - area->y1 + 1),
-                    .h = (int)(end_line - start_line + 1),
-                };
-                const int rc = self->epd.fullUpdate(CLEAR_NONE, true, &rect);
+                // FastEPD partialUpdate only supports 1bpp mode.
+                // For 4bpp we currently do a fullUpdate. Region-based updates are tricky here because
+                // we also manually rotate/transform pixels in flush_cb; a mismatched rect can refresh
+                // the wrong strip of the panel (seen as "split" buttons on the final refresh).
+                const int rc = self->epd.fullUpdate(CLEAR_FAST, true, nullptr);
                 if (should_log) {
-                    TT_LOG_I(TAG, "fullUpdate(rect) rc=%d", rc);
+                    TT_LOG_I(TAG, "fullUpdate(4bpp) rc=%d", rc);
                 }
             } else {
                 const int rc = self->epd.partialUpdate(true, start_line, end_line);
@@ -136,6 +134,8 @@ bool FastEpdDisplay::start() {
         TT_LOG_E(TAG, "FastEPD initPanel failed rc=%d", rc);
         return false;
     }
+
+    TT_LOG_I(TAG, "FastEPD native size %dx%d", epd.width(), epd.height());
 
     const int desired_mode = configuration.use4bppGrayscale ? BB_MODE_4BPP : BB_MODE_1BPP;
     if (epd.setMode(desired_mode) != BBEP_SUCCESS) {

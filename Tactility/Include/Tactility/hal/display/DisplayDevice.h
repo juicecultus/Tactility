@@ -46,6 +46,8 @@ public:
 
     virtual bool supportsDisplayDriver() const = 0;
     virtual std::shared_ptr<DisplayDriver> TT_NULLABLE getDisplayDriver() = 0;
+
+    virtual void requestFullRefresh() {}
 };
 
 } // namespace tt::hal::display

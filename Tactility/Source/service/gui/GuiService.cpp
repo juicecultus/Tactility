@@ -3,6 +3,8 @@
 #include <Tactility/app/AppInstance.h>
 #include <Tactility/lvgl/LvglSync.h>
 #include <Tactility/lvgl/Statusbar.h>
+#include <Tactility/hal/Device.h>
+#include <Tactility/hal/display/DisplayDevice.h>
 #include <Tactility/service/loader/Loader.h>
 #include <Tactility/service/ServiceRegistration.h>
 #include <Tactility/Tactility.h>
@@ -218,6 +220,14 @@ void GuiService::showApp(std::shared_ptr<app::AppInstance> app) {
     }
 
     appToRender = std::move(app);
+
+    auto displays = tt::hal::findDevices<tt::hal::display::DisplayDevice>(tt::hal::Device::Type::Display);
+    for (auto& disp : displays) {
+        if (disp && disp->getName() == "FastEpdDisplay") {
+            disp->requestFullRefresh();
+        }
+    }
+
     requestDraw();
 }
 
