@@ -19,13 +19,15 @@ std::shared_ptr<tt::hal::touch::TouchDevice> createTouch() {
     return std::reinterpret_pointer_cast<tt::hal::touch::TouchDevice>(touch);
 }
 
-std::shared_ptr<tt::hal::display::DisplayDevice> createDisplay() {
+std::shared_ptr<tt::hal::display::DisplayDevice> createDisplay(std::shared_ptr<tt::hal::touch::TouchDevice> touch) {
     FastEpdDisplay::Configuration configuration = {
         .horizontalResolution = 540,
         .verticalResolution = 960,
-        .touch = createTouch(),
+        .touch = std::move(touch),
         .busSpeedHz = 20000000,
         .rotationDegrees = 90,
+        .use4bppGrayscale = true,
+        .fullRefreshEveryNFlushes = 40,
     };
 
     return std::make_shared<FastEpdDisplay>(configuration, tt::lvgl::getSyncLock());

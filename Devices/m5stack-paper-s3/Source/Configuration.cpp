@@ -11,9 +11,10 @@ bool initBoot() {
 }
 
 static DeviceVector createDevices() {
+    auto touch = createTouch();
     return {
         createSdCard(),
-        createDisplay()
+        createDisplay(touch)
     };
 }
 

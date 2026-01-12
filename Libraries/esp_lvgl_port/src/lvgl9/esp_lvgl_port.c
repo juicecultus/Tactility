@@ -247,16 +247,13 @@ static void lvgl_port_task(void *arg)
 
         if (lv_display_get_default() && lvgl_port_lock(0)) {
 
-            /* Call read input devices */
-            if (events & LVGL_PORT_EVENT_TOUCH) {
-                xSemaphoreTake(lvgl_port_ctx.timer_mux, portMAX_DELAY);
-                indev = lv_indev_get_next(NULL);
-                while (indev != NULL) {
-                    lv_indev_read(indev);
-                    indev = lv_indev_get_next(indev);
-                }
-                xSemaphoreGive(lvgl_port_ctx.timer_mux);
+            xSemaphoreTake(lvgl_port_ctx.timer_mux, portMAX_DELAY);
+            indev = lv_indev_get_next(NULL);
+            while (indev != NULL) {
+                lv_indev_read(indev);
+                indev = lv_indev_get_next(indev);
             }
+            xSemaphoreGive(lvgl_port_ctx.timer_mux);
 
             /* Handle LVGL */
             task_delay_ms = lv_timer_handler();

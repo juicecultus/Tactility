@@ -15,6 +15,8 @@ public:
         std::shared_ptr<tt::hal::touch::TouchDevice> touch;
         uint32_t busSpeedHz = 20000000;
         int rotationDegrees = 90;
+        bool use4bppGrayscale = false;
+        uint32_t fullRefreshEveryNFlushes = 0;
     };
 
 private:
@@ -28,6 +30,7 @@ private:
 
     FASTEPD epd;
     bool initialized = false;
+    uint32_t flushCount = 0;
 
     static void flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t* px_map);
 

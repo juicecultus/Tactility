@@ -61,10 +61,16 @@ void start() {
                 TT_LOG_I(TAG, "Started %s", display->getName().c_str());
                 auto lvgl_display = display->getLvglDisplay();
                 assert(lvgl_display != nullptr);
-                auto settings = settings::display::loadOrGetDefault();
-                lv_display_rotation_t rotation = settings::display::toLvglDisplayRotation(settings.orientation);
-                if (rotation != lv_display_get_rotation(lvgl_display)) {
-                    lv_display_set_rotation(lvgl_display, rotation);
+                if (display->getName() == "FastEpdDisplay") {
+                    if (lv_display_get_rotation(lvgl_display) != LV_DISPLAY_ROTATION_0) {
+                        lv_display_set_rotation(lvgl_display, LV_DISPLAY_ROTATION_0);
+                    }
+                } else {
+                    auto settings = settings::display::loadOrGetDefault();
+                    lv_display_rotation_t rotation = settings::display::toLvglDisplayRotation(settings.orientation);
+                    if (rotation != lv_display_get_rotation(lvgl_display)) {
+                        lv_display_set_rotation(lvgl_display, rotation);
+                    }
                 }
             } else {
                 TT_LOG_E(TAG, "Start failed for %s", display->getName().c_str());

@@ -17,7 +17,10 @@ FastEpdDisplay::~FastEpdDisplay() {
 void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t* px_map) {
     auto* self = static_cast<FastEpdDisplay*>(lv_display_get_user_data(disp));
 
+    static uint32_t s_flush_log_counter = 0;
+
     const int32_t width = area->x2 - area->x1 + 1;
+    const bool grayscale4bpp = self->configuration.use4bppGrayscale;
 
     // LVGL logical resolution is portrait (540x960). FastEPD PaperS3 native is landscape (960x540).
     // Keep FastEPD at rotation 0 and do the coordinate transform ourselves.
@@ -43,7 +46,7 @@ void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t
     for (int32_t y = area->y1; y <= area->y2; y++) {
         for (int32_t x = area->x1; x <= area->x2; x++) {
             const uint8_t gray8 = px_map[(y - area->y1) * width + (x - area->x1)];
-            const uint8_t color = (gray8 > 127) ? BBEP_WHITE : BBEP_BLACK;
+            const uint8_t color = grayscale4bpp ? (uint8_t)(gray8 >> 4) : (uint8_t)((gray8 > 127) ? BBEP_WHITE : BBEP_BLACK);
 
             const int x_native = y;
             const int y_native = (native_height - 1) - x;
@@ -57,7 +60,67 @@ void FastEpdDisplay::flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t
     }
 
     if (start_line <= end_line) {
-        self->epd.partialUpdate(false, start_line, end_line);
+        (void)self->epd.einkPower(1);
+        self->flushCount++;
+        const uint32_t cadence = self->configuration.fullRefreshEveryNFlushes;
+        const bool do_full = (cadence > 0) && (self->flushCount % cadence == 0);
+
+        const bool should_log = ((++s_flush_log_counter % 25U) == 0U);
+        if (should_log) {
+            TT_LOG_I(TAG, "flush #%lu area=(%ld,%ld)-(%ld,%ld) lines=[%d..%d] full=%d",
+                (unsigned long)self->flushCount,
+                (long)area->x1, (long)area->y1, (long)area->x2, (long)area->y2,
+                start_line, end_line, (int)do_full);
+        }
+
+        if (do_full) {
+            const int rc = self->epd.fullUpdate(CLEAR_FAST, true, nullptr);
+            if (should_log) {
+                TT_LOG_I(TAG, "fullUpdate rc=%d", rc);
+            }
+
+            // After a full update, keep FastEPD's previous/current buffers in sync so that
+            // subsequent partial updates compute correct diffs.
+            const int w = self->epd.width();
+            const int h = self->epd.height();
+            const size_t bytes_per_row = grayscale4bpp
+                ? (size_t)(w + 1) / 2
+                : (size_t)(w + 7) / 8;
+            const size_t plane_size = bytes_per_row * (size_t)h;
+            if (self->epd.currentBuffer() && self->epd.previousBuffer()) {
+                memcpy(self->epd.previousBuffer(), self->epd.currentBuffer(), plane_size);
+            }
+        } else {
+            if (grayscale4bpp) {
+                // FastEPD partialUpdate only supports 1bpp mode. In 4bpp mode, use a clipped fullUpdate.
+                BB_RECT rect = {
+                    .x = (int)area->y1,
+                    .y = start_line,
+                    .w = (int)(area->y2 - area->y1 + 1),
+                    .h = (int)(end_line - start_line + 1),
+                };
+                const int rc = self->epd.fullUpdate(CLEAR_NONE, true, &rect);
+                if (should_log) {
+                    TT_LOG_I(TAG, "fullUpdate(rect) rc=%d", rc);
+                }
+            } else {
+                const int rc = self->epd.partialUpdate(true, start_line, end_line);
+
+                // Keep FastEPD's previous/current buffers in sync after partial updates as well.
+                // This avoids stale diffs where subsequent updates don't visibly apply.
+                const int w = self->epd.width();
+                const int h = self->epd.height();
+                const size_t bytes_per_row = (size_t)(w + 7) / 8;
+                const size_t plane_size = bytes_per_row * (size_t)h;
+                if (rc == BBEP_SUCCESS && self->epd.currentBuffer() && self->epd.previousBuffer()) {
+                    memcpy(self->epd.previousBuffer(), self->epd.currentBuffer(), plane_size);
+                }
+
+                if (should_log) {
+                    TT_LOG_I(TAG, "partialUpdate rc=%d", rc);
+                }
+            }
+        }
     }
 
     lv_display_flush_ready(disp);
@@ -74,8 +137,9 @@ bool FastEpdDisplay::start() {
         return false;
     }
 
-    if (epd.setMode(BB_MODE_1BPP) != BBEP_SUCCESS) {
-        TT_LOG_E(TAG, "FastEPD setMode(BB_MODE_1BPP) failed");
+    const int desired_mode = configuration.use4bppGrayscale ? BB_MODE_4BPP : BB_MODE_1BPP;
+    if (epd.setMode(desired_mode) != BBEP_SUCCESS) {
+        TT_LOG_E(TAG, "FastEPD setMode(%d) failed", desired_mode);
         return false;
     }
 
@@ -85,18 +149,20 @@ bool FastEpdDisplay::start() {
     if (epd.einkPower(1) != BBEP_SUCCESS) {
         TT_LOG_W(TAG, "FastEPD einkPower(1) failed");
     } else {
-        epd.fillScreen(BBEP_WHITE);
+        epd.fillScreen(configuration.use4bppGrayscale ? 0x0F : BBEP_WHITE);
 
         const int native_width = epd.width();
         const int native_height = epd.height();
-        const size_t bytes_per_row = (size_t)(native_width + 7) / 8;
+        const size_t bytes_per_row = configuration.use4bppGrayscale
+            ? (size_t)(native_width + 1) / 2
+            : (size_t)(native_width + 7) / 8;
         const size_t plane_size = bytes_per_row * (size_t)native_height;
 
         if (epd.currentBuffer() && epd.previousBuffer()) {
             memcpy(epd.previousBuffer(), epd.currentBuffer(), plane_size);
         }
 
-        if (epd.fullUpdate(CLEAR_FAST, false, nullptr) != BBEP_SUCCESS) {
+        if (epd.fullUpdate(CLEAR_FAST, true, nullptr) != BBEP_SUCCESS) {
             TT_LOG_W(TAG, "FastEPD fullUpdate failed");
         }
     }
@@ -129,6 +195,10 @@ bool FastEpdDisplay::startLvgl() {
     }
 
     lv_display_set_color_format(lvglDisplay, LV_COLOR_FORMAT_L8);
+
+    if (lv_display_get_rotation(lvglDisplay) != LV_DISPLAY_ROTATION_0) {
+        lv_display_set_rotation(lvglDisplay, LV_DISPLAY_ROTATION_0);
+    }
 
     const uint32_t pixel_count = (uint32_t)(configuration.horizontalResolution * configuration.verticalResolution / 10);
     const uint32_t buf_size = pixel_count * (uint32_t)lv_color_format_get_size(LV_COLOR_FORMAT_L8);

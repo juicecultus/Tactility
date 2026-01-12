@@ -7,7 +7,7 @@
 constexpr const char* TAG = "EspLcdTouch";
 
 bool EspLcdTouch::start() {
-    if (!createIoHandle(ioHandle) != ESP_OK) {
+    if (!createIoHandle(ioHandle)) {
         TT_LOG_E(TAG, "Touch IO failed");
         return false;
     }
